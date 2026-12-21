@@ -1,0 +1,48 @@
+{
+ "radius_m": 400,
+ "note": "SIMULATED approximate waterlogging spots; replace with BMC flood data",
+ "zones": [
+  {
+   "id": "hindmata",
+   "name": "Hindmata Junction (Parel)",
+   "lat": 19.0053,
+   "lng": 72.8417,
+   "radius_m": 400
+  },
+  {
+   "id": "kurla",
+   "name": "Kurla (LBS / SV Rd)",
+   "lat": 19.0717,
+   "lng": 72.88,
+   "radius_m": 400
+  },
+  {
+   "id": "milan_subway",
+   "name": "Milan Subway (Santacruz)",
+   "lat": 19.0746,
+   "lng": 72.8429,
+   "radius_m": 400
+  },
+  {
+   "id": "andheri_subway",
+   "name": "Andheri Subway",
+   "lat": 19.119,
+   "lng": 72.8462,
+   "radius_m": 400
+  },
+  {
+   "id": "sion",
+   "name": "Sion Circle",
+   "lat": 19.0434,
+   "lng": 72.8618,
+   "radius_m": 400
+  },
+  {
+   "id": "kings_circle",
+   "name": "King's Circle",
+   "lat": 19.027,
+   "lng": 72.855,
+   "radius_m": 400
+  }
+ ]
+}

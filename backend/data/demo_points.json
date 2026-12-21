@@ -1,0 +1,38 @@
+[
+ {
+  "id": "ghatkopar_east",
+  "name": "Ghatkopar East",
+  "lat": 19.098,
+  "lng": 72.92
+ },
+ {
+  "id": "andheri_west",
+  "name": "Andheri West",
+  "lat": 19.1215,
+  "lng": 72.841
+ },
+ {
+  "id": "dadar",
+  "name": "Dadar",
+  "lat": 19.0178,
+  "lng": 72.8478
+ },
+ {
+  "id": "kurla",
+  "name": "Kurla",
+  "lat": 19.0653,
+  "lng": 72.887
+ },
+ {
+  "id": "thane_station",
+  "name": "Thane Station",
+  "lat": 19.186,
+  "lng": 72.975
+ },
+ {
+  "id": "colaba",
+  "name": "Colaba",
+  "lat": 18.9067,
+  "lng": 72.8147
+ }
+]

@@ -1,0 +1,302 @@
+[
+ {
+  "id": "H01",
+  "name": "KEM Hospital",
+  "area": "Parel",
+  "type": "BMC",
+  "tier": "C",
+  "caps": {
+   "cath": true,
+   "ct_stroke": true,
+   "trauma": true,
+   "neuro_surgery": true,
+   "ob_nicu": true,
+   "blood_bank": true
+  },
+  "icu_total": 60,
+  "vent_total": 36,
+  "lat": 19.002,
+  "lng": 72.8415,
+  "prior_base": 0.45
+ },
+ {
+  "id": "H02",
+  "name": "LTMG (Sion) Hospital",
+  "area": "Sion",
+  "type": "BMC",
+  "tier": "B",
+  "caps": {
+   "cath": true,
+   "ct_stroke": true,
+   "trauma": true,
+   "neuro_surgery": true,
+   "ob_nicu": true,
+   "blood_bank": true
+  },
+  "icu_total": 50,
+  "vent_total": 30,
+  "lat": 19.037,
+  "lng": 72.861,
+  "prior_base": 0.567
+ },
+ {
+  "id": "H03",
+  "name": "Nair Hospital",
+  "area": "Mumbai Central",
+  "type": "BMC",
+  "tier": "C",
+  "caps": {
+   "cath": true,
+   "ct_stroke": true,
+   "trauma": false,
+   "neuro_surgery": false,
+   "ob_nicu": true,
+   "blood_bank": true
+  },
+  "icu_total": 30,
+  "vent_total": 18,
+  "lat": 18.9695,
+  "lng": 72.8195,
+  "prior_base": 0.517
+ },
+ {
+  "id": "H04",
+  "name": "Sir J.J. Hospital",
+  "area": "Byculla",
+  "type": "GOVT",
+  "tier": "C",
+  "caps": {
+   "cath": true,
+   "ct_stroke": true,
+   "trauma": true,
+   "neuro_surgery": true,
+   "ob_nicu": true,
+   "blood_bank": true
+  },
+  "icu_total": 40,
+  "vent_total": 24,
+  "lat": 18.9635,
+  "lng": 72.8335,
+  "prior_base": 0.467
+ },
+ {
+  "id": "H05",
+  "name": "Lilavati Hospital",
+  "area": "Bandra W",
+  "type": "PRIVATE",
+  "tier": "A",
+  "caps": {
+   "cath": true,
+   "ct_stroke": true,
+   "trauma": true,
+   "neuro_surgery": true,
+   "ob_nicu": true,
+   "blood_bank": true
+  },
+  "icu_total": 40,
+  "vent_total": 24,
+  "lat": 19.051,
+  "lng": 72.8295,
+  "prior_base": 0.733
+ },
+ {
+  "id": "H06",
+  "name": "Hinduja Hospital",
+  "area": "Mahim",
+  "type": "PRIVATE",
+  "tier": "A",
+  "caps": {
+   "cath": true,
+   "ct_stroke": true,
+   "trauma": true,
+   "neuro_surgery": true,
+   "ob_nicu": true,
+   "blood_bank": true
+  },
+  "icu_total": 38,
+  "vent_total": 23,
+  "lat": 19.0365,
+  "lng": 72.8395,
+  "prior_base": 0.683
+ },
+ {
+  "id": "H07",
+  "name": "Kokilaben Hospital",
+  "area": "Andheri W",
+  "type": "PRIVATE",
+  "tier": "A",
+  "caps": {
+   "cath": true,
+   "ct_stroke": true,
+   "trauma": true,
+   "neuro_surgery": true,
+   "ob_nicu": true,
+   "blood_bank": true
+  },
+  "icu_total": 45,
+  "vent_total": 27,
+  "lat": 19.131,
+  "lng": 72.826,
+  "prior_base": 0.633
+ },
+ {
+  "id": "H08",
+  "name": "Nanavati Max Hospital",
+  "area": "Vile Parle",
+  "type": "PRIVATE",
+  "tier": "A",
+  "caps": {
+   "cath": true,
+   "ct_stroke": true,
+   "trauma": true,
+   "neuro_surgery": true,
+   "ob_nicu": true,
+   "blood_bank": true
+  },
+  "icu_total": 35,
+  "vent_total": 21,
+  "lat": 19.099,
+  "lng": 72.84,
+  "prior_base": 0.75
+ },
+ {
+  "id": "H09",
+  "name": "Fortis Hospital Mulund",
+  "area": "Mulund",
+  "type": "PRIVATE",
+  "tier": "A",
+  "caps": {
+   "cath": true,
+   "ct_stroke": true,
+   "trauma": true,
+   "neuro_surgery": true,
+   "ob_nicu": true,
+   "blood_bank": true
+  },
+  "icu_total": 32,
+  "vent_total": 19,
+  "lat": 19.163,
+  "lng": 72.956,
+  "prior_base": 0.7
+ },
+ {
+  "id": "H10",
+  "name": "Rajawadi Hospital",
+  "area": "Ghatkopar E",
+  "type": "BMC",
+  "tier": "C",
+  "caps": {
+   "cath": false,
+   "ct_stroke": true,
+   "trauma": false,
+   "neuro_surgery": false,
+   "ob_nicu": true,
+   "blood_bank": true
+  },
+  "icu_total": 15,
+  "vent_total": 9,
+  "lat": 19.083,
+  "lng": 72.91,
+  "prior_base": 0.5
+ },
+ {
+  "id": "H11",
+  "name": "Cooper Hospital",
+  "area": "Vile Parle W",
+  "type": "BMC",
+  "tier": "C",
+  "caps": {
+   "cath": false,
+   "ct_stroke": true,
+   "trauma": true,
+   "neuro_surgery": true,
+   "ob_nicu": true,
+   "blood_bank": true
+  },
+  "icu_total": 20,
+  "vent_total": 12,
+  "lat": 19.1,
+  "lng": 72.8335,
+  "prior_base": 0.45
+ },
+ {
+  "id": "H12",
+  "name": "Bhabha Hospital",
+  "area": "Kurla W",
+  "type": "BMC",
+  "tier": "C",
+  "caps": {
+   "cath": false,
+   "ct_stroke": true,
+   "trauma": false,
+   "neuro_surgery": false,
+   "ob_nicu": false,
+   "blood_bank": false
+  },
+  "icu_total": 12,
+  "vent_total": 7,
+  "lat": 19.065,
+  "lng": 72.879,
+  "prior_base": 0.567
+ },
+ {
+  "id": "H13",
+  "name": "Jupiter Hospital",
+  "area": "Thane",
+  "type": "PRIVATE",
+  "tier": "B",
+  "caps": {
+   "cath": true,
+   "ct_stroke": true,
+   "trauma": true,
+   "neuro_surgery": true,
+   "ob_nicu": true,
+   "blood_bank": true
+  },
+  "icu_total": 30,
+  "vent_total": 18,
+  "lat": 19.201,
+  "lng": 72.964,
+  "prior_base": 0.667
+ },
+ {
+  "id": "H14",
+  "name": "Apollo Hospital",
+  "area": "CBD Belapur",
+  "type": "PRIVATE",
+  "tier": "A",
+  "caps": {
+   "cath": true,
+   "ct_stroke": true,
+   "trauma": true,
+   "neuro_surgery": true,
+   "ob_nicu": true,
+   "blood_bank": true
+  },
+  "icu_total": 36,
+  "vent_total": 22,
+  "lat": 19.022,
+  "lng": 73.039,
+  "prior_base": 0.617
+ },
+ {
+  "id": "H15",
+  "name": "Breach Candy Hospital",
+  "area": "Breach Candy",
+  "type": "PRIVATE",
+  "tier": "B",
+  "caps": {
+   "cath": true,
+   "ct_stroke": true,
+   "trauma": false,
+   "neuro_surgery": false,
+   "ob_nicu": true,
+   "blood_bank": true
+  },
+  "icu_total": 30,
+  "vent_total": 18,
+  "lat": 18.9715,
+  "lng": 72.8056,
+  "prior_base": 0.733
+ }
+]

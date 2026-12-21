@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@import "leaflet/dist/leaflet.css";
+
+html, body, #root { height: 100%; }
+body { @apply bg-bg text-text font-sans antialiased; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+button { touch-action: manipulation; }
+.leaflet-container { background: #0e1a2e; font-family: inherit; }
+.gr-marker { background: transparent; border: 0; }
+.skeleton { @apply animate-pulse rounded-xl bg-border/60; }
+@keyframes slideup { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.sheet { animation: slideup .18s ease-out; }
+.pb-safe { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
