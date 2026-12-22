@@ -55,6 +55,8 @@ def test_geocode_pick_name():
 def test_traffic_factor_and_graceful_without_key(monkeypatch):
     assert traffic.factor_from_summary({"travelTimeInSeconds": 1200, "noTrafficTravelTimeInSeconds": 600}) == pytest.approx(2.0)
     assert traffic.factor_from_summary({"travelTimeInSeconds": 400, "noTrafficTravelTimeInSeconds": 600}) == 1.0   # clamped
+    assert traffic.factor_from_summary({"travelTimeInSeconds": 2688, "trafficDelayInSeconds": 526}) == pytest.approx(2688 / 2162)
+    assert traffic.factor_from_summary({"travelTimeInSeconds": 926, "trafficDelayInSeconds": 0}) == 1.0
     assert traffic.factor_from_summary({}) is None
     traffic.reset()
     monkeypatch.setattr(config, "TOMTOM_KEY", "")

@@ -21,9 +21,13 @@ def probe_url(a: tuple[float, float], b: tuple[float, float]) -> str:
 
 
 def factor_from_summary(summary: dict[str, Any]) -> Optional[float]:
-    """Ratio of travel time with live traffic to travel time with none."""
-    t, free = summary.get("travelTimeInSeconds"), summary.get("noTrafficTravelTimeInSeconds")
-    if not t or not free:
+    """Ratio of travel time with live traffic to travel time with none. TomTom reports either the no-traffic time
+    or the traffic delay; free-flow time is travel time minus delay."""
+    t = summary.get("travelTimeInSeconds")
+    free = summary.get("noTrafficTravelTimeInSeconds")
+    if free is None and t is not None and summary.get("trafficDelayInSeconds") is not None:
+        free = t - summary["trafficDelayInSeconds"]
+    if not t or not free or free <= 0:
         return None
     return max(config.TRAFFIC_FACTOR_MIN, min(config.TRAFFIC_FACTOR_MAX, float(t) / float(free)))
 
