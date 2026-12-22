@@ -59,7 +59,7 @@ for r in (cases.router, hospitals.router, prealerts.router, track.router, sim.ro
     app.include_router(r)
 
 
-@app.get("/api/health", tags=["meta"])
+@app.api_route("/api/health", methods=["GET", "HEAD"], tags=["meta"])
 def health() -> dict[str, Any]:
     return {"status": "ok", "data": "SIMULATED"}
 
