@@ -1,7 +1,5 @@
 import { useEffect } from "react";
 import { Route, Routes } from "react-router-dom";
-import { kvGet } from "./lib/idb";
-import type { Lang } from "./lib/i18n";
 import { useNet } from "./store";
 import Admin from "./pages/Admin";
 import Crew from "./pages/Crew";
@@ -11,18 +9,17 @@ import Landing from "./pages/Landing";
 import Track from "./pages/Track";
 
 export default function App() {
-  const { setBrowserOnline, setLang } = useNet();
+  const { setBrowserOnline } = useNet();
   useEffect(() => {
     const on = () => setBrowserOnline(true);
     const off = () => setBrowserOnline(false);
     window.addEventListener("online", on);
     window.addEventListener("offline", off);
-    void kvGet<{ lang?: Lang }>("prefs").then((p) => p?.lang && setLang(p.lang));
     return () => {
       window.removeEventListener("online", on);
       window.removeEventListener("offline", off);
     };
-  }, [setBrowserOnline, setLang]);
+  }, [setBrowserOnline]);
   return (
     <Routes>
       <Route path="/" element={<Landing />} />

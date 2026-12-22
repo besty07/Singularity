@@ -4,10 +4,12 @@ import { SimBadge } from "./Chip";
 
 export function Logo({ size = 28 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
-      <rect width="32" height="32" rx="9" fill="#0C1E33" />
-      <path d="M7 24c4-1 5-6 9-8s6-5 9-9" fill="none" stroke="#E8A006" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="7" cy="24" r="2.600" fill="#fff" /><circle cx="25" cy="7" r="2.600" fill="#0E8F57" stroke="#fff" strokeWidth="1.200" />
+    <svg width={size} height={size} viewBox="0 0 40 40" aria-label="GoldenRoute" role="img">
+      <rect width="40" height="40" rx="11" fill="#0C1E33" />
+      <path d="M10 31C10 22 27 26 27 19" fill="none" stroke="#E8A006" strokeWidth="3.4" strokeLinecap="round" />
+      <circle cx="10" cy="31" r="3.4" fill="#fff" />
+      <path d="M27 6.500a6.500 6.500 0 0 1 6.500 6.500c0 5-6.500 11-6.500 11s-6.500-6-6.500-11A6.500 6.500 0 0 1 27 6.500z" fill="#E8A006" />
+      <circle cx="27" cy="13" r="2.500" fill="#0C1E33" />
     </svg>
   );
 }

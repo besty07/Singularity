@@ -5,7 +5,7 @@ import { MapView, dot } from "../../components/MapView";
 import { isBlocked } from "../../lib/api";
 import { hospitalLabel } from "../../lib/format";
 import { pointAt, type LatLng } from "../../lib/geoRoute";
-import { translate, type Key, type Lang } from "../../lib/i18n";
+import { t } from "../../lib/text";
 import { queueCaseEvent, flushOutbox } from "../../lib/outbox";
 import { connState, useNet } from "../../store";
 import { useCrew } from "./crewStore";
@@ -25,10 +25,9 @@ function Stepper({ label, value, onChange, step, min, max }: { label: string; va
   );
 }
 
-export default function C3({ lang }: { lang: Lang }) {
+export default function C3() {
   const { trip, tick, arrive, doSwitch, refreshCase } = useCrew();
   const net = useNet();
-  const t = (k: Key) => translate(lang, k);
   const [vitalsOpen, setVitalsOpen] = useState(false);
   const [vitals, setVitals] = useState({ hr: 90, spo2: 96, bp: 120, gcs: 15 });
   const [toast, setToast] = useState("");

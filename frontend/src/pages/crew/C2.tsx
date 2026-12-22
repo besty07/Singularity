@@ -3,13 +3,12 @@ import { Chip, ErrorChip } from "../../components/Chip";
 import { GoButton } from "../../components/GoButton";
 import { HospitalCard } from "../../components/HospitalCard";
 import { fmtMin, hospitalLabel } from "../../lib/format";
-import { translate, type Key, type Lang } from "../../lib/i18n";
+import { t } from "../../lib/text";
 import { useCrew } from "./crewStore";
 
-export default function C2({ lang }: { lang: Lang }) {
+export default function C2() {
   const { recs, selected, usingCached, recError, select, go, reset, startCase, caseType } = useCrew();
   const [sheet, setSheet] = useState(false);
-  const t = (k: Key) => translate(lang, k);
 
   if (recError) {
     return (
@@ -39,7 +38,7 @@ export default function C2({ lang }: { lang: Lang }) {
           <button className="min-h-[44px] px-2 text-[16px] text-muted underline" onClick={reset}>✕</button>
         </div>
         {usingCached && <Chip tone="amber">{t("serverSlow")}</Chip>}
-        <HospitalCard rec={rec} lang={lang} />
+        <HospitalCard rec={rec} />
         {others.length > 0 && (
           <button className="min-h-[48px] w-full text-center text-[18px] font-semibold text-info-ink underline" onClick={() => setSheet(true)}>
             {t("otherOptions")} ({others.length})

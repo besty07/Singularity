@@ -108,14 +108,13 @@ R10 SIMULATED badges + data register below | R11 five role screens | R12 deck ou
 - [ ] M1 Crew: tile tap -> skeleton -> recommendation in under 1 s; GO is the only primary button; zero keystrokes; 360x800 layout.
 - [ ] M2 Other options sheet swaps the card and never starts navigation.
 - [ ] M3 Long-press header 1 s opens demo start points; choosing Kurla changes the recommendation.
-- [ ] M4 Language toggle EN/हिं/मरा changes crew labels.
-- [ ] M5 Outage: scenario 4, press GO; chip shows OFFLINE route cached; ETA countdown keeps running; turn outage off: SYNCING then ONLINE; Admin event log shows no duplicated `case.closed`/location events.
-- [ ] M6 Decline: hospital CAN'T TAKE + reason; crew banner within 2 s; SWITCH works.
-- [ ] M7 Hospital steppers/toggles update the dispatcher board; "last updated" resets.
-- [ ] M8 Dispatcher override requires a reason chip; "Call to confirm" on PREDICTED hospitals.
-- [ ] M9 Family page shows only hospital, ETA, status and auto-refreshes.
-- [ ] M10 Every screen shows SIMULATED DATA; crew and dispatcher show the decision-support banner.
-- [ ] M11 Kill the backend: screens show calm error chips, no raw traces, no endless spinners.
+- [ ] M4 Outage: scenario 4, press GO; chip shows OFFLINE route cached; ETA countdown keeps running; turn outage off: SYNCING then ONLINE; Admin event log shows no duplicated `case.closed`/location events.
+- [ ] M5 Decline: hospital CAN'T TAKE + reason; crew banner within 2 s; SWITCH works.
+- [ ] M6 Hospital steppers/toggles update the dispatcher board; "last updated" resets.
+- [ ] M7 Dispatcher override requires a reason chip; "Call to confirm" on PREDICTED hospitals.
+- [ ] M8 Family page shows only hospital, ETA, status and auto-refreshes.
+- [ ] M9 Every screen shows SIMULATED DATA; crew and dispatcher show the decision-support banner.
+- [ ] M10 Kill the backend: screens show calm error chips, no raw traces, no endless spinners.
 
 ## Screenshots checklist (8 for the PPT)
 1 Role picker | 2 Crew C1 tiles | 3 Crew C2 recommendation with reason | 4 Crew C3 map with redirect banner | 5 Hospital incoming alert + readiness panel | 6 Dispatcher board | 7 Admin simulator with impact table | 8 Family tracker.

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { translate } from "../lib/i18n";
+import { t } from "../lib/text";
 import { connState, useNet } from "../store";
 
 type Tone = "gray" | "green" | "amber" | "red" | "blue";
@@ -15,17 +15,15 @@ export function Dot({ color }: { color: "green" | "blue" | "amber" | "red" | "gr
 }
 
 export function SimBadge() {
-  const lang = useNet((s) => s.lang);
-  return <span className="rounded-md border border-gold/60 bg-gold/10 px-2 py-0.5 text-[11px] font-bold text-gold-ink">{translate(lang, "simulated")}</span>;
+  return <span className="rounded-md border border-gold/60 bg-gold/10 px-2 py-0.5 text-[11px] font-bold text-gold-ink">{t("simulated")}</span>;
 }
 
 export function ConnChip() {
   const s = useNet();
   const st = connState(s);
-  const lang = s.lang;
-  if (st === "OFFLINE") return <Chip tone="amber">● {translate(lang, "offline")} · {translate(lang, "offlineHint")}</Chip>;
-  if (st === "SYNCING") return <Chip tone="blue">● {translate(lang, "syncing")}</Chip>;
-  return <Chip tone="green">● {translate(lang, "online")}</Chip>;
+  if (st === "OFFLINE") return <Chip tone="amber">● {t("offline")} · {t("offlineHint")}</Chip>;
+  if (st === "SYNCING") return <Chip tone="blue">● {t("syncing")}</Chip>;
+  return <Chip tone="green">● {t("online")}</Chip>;
 }
 
 export function Banner({ tone, children }: { tone: "amber" | "red" | "blue" | "gray"; children: ReactNode }) {
@@ -47,6 +45,5 @@ export function Empty({ children }: { children: ReactNode }) {
 }
 
 export function DecisionBanner() {
-  const lang = useNet((s) => s.lang);
-  return <div className="border-t border-line bg-surface px-3 py-2 text-center text-[13px] text-muted">{translate(lang, "decisionSupport")}</div>;
+  return <div className="border-t border-line bg-surface px-3 py-2 text-center text-[13px] text-muted">{t("decisionSupport")}</div>;
 }

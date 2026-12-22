@@ -1,10 +1,8 @@
 import { kvGet, kvSet } from "./idb";
-import type { Lang } from "./i18n";
 
 export interface Prefs {
   ambulanceId?: string;
   hospitalId?: string;
-  lang?: Lang;
   startPoint?: { id: string; name: string; lat: number; lng: number } | null;
 }
 export async function getPrefs(): Promise<Prefs> {

@@ -15,23 +15,28 @@ const clock = (h: number) => {
 /** The product in one picture: the nearest hospital can't treat this patient, the golden route goes to one that can. */
 function RouteIllustration() {
   return (
-    <svg viewBox="0 0 460 330" className="w-full" role="img" aria-label="The nearest hospital has no heart-attack lab, so the route goes to a farther hospital that does.">
-      <rect x="0" y="0" width="460" height="330" rx="24" fill="#DDE8EF" />
-      <g stroke="#C6D5DF" strokeWidth="10" fill="none" strokeLinecap="round">
-        <path d="M-10 250C80 230 150 270 250 230S400 170 480 190" /><path d="M120 -10C140 80 100 160 150 340" /><path d="M300 -10C290 90 340 170 330 340" />
+    <svg viewBox="0 0 460 340" className="h-auto w-full" role="img" aria-label="The nearest hospital has no heart-attack lab, so the route goes to a farther hospital that does.">
+      <rect width="460" height="340" rx="24" fill="#DDE8EF" />
+      <g stroke="#C9D8E2" strokeWidth="11" fill="none" strokeLinecap="round">
+        <path d="M-10 262C90 244 160 284 260 246S400 186 470 202" /><path d="M110 -10C140 90 96 180 140 350" /><path d="M310 -10C298 100 350 190 338 350" />
       </g>
-      <path d="M-10 300C60 280 100 330 170 320" fill="none" stroke="#B9D3E3" strokeWidth="26" strokeLinecap="round" opacity=".7" />
-      <path d="M70 250L112 238" stroke="#D13B2E" strokeWidth="5" strokeDasharray="2 9" strokeLinecap="round" fill="none" />
-      <path className="draw-route" d="M70 250C130 250 150 170 215 160S320 150 372 78" fill="none" stroke="#E8A006" strokeWidth="7" strokeLinecap="round" />
-      <circle cx="70" cy="250" r="9" fill="#0C1E33" /><circle className="pulse-ring" cx="70" cy="250" r="12" fill="none" stroke="#0C1E33" strokeWidth="2" />
-      <g transform="translate(120 236)"><circle r="17" fill="#fff" stroke="#D13B2E" strokeWidth="3" /><path d="M-6 -6l12 12M6 -6l-12 12" stroke="#D13B2E" strokeWidth="3.500" strokeLinecap="round" /></g>
-      <g transform="translate(372 78)"><circle r="19" fill="#0E8F57" stroke="#fff" strokeWidth="3" /><path d="M-8 1l5 5 10-11" stroke="#fff" strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></g>
+      <path d="M-10 316C60 296 110 340 190 328" fill="none" stroke="#B9D3E3" strokeWidth="28" strokeLinecap="round" opacity=".7" />
+      {/* nearest hospital: short dotted line to a crossed-out marker, away from the golden route */}
+      <path d="M78 262L112 196" stroke="#D13B2E" strokeWidth="5" strokeDasharray="1 10" strokeLinecap="round" fill="none" />
+      <g transform="translate(118 184)"><circle r="17" fill="#fff" stroke="#D13B2E" strokeWidth="3" /><path d="M-6 -6l12 12M6 -6l-12 12" stroke="#D13B2E" strokeWidth="3.500" strokeLinecap="round" /></g>
+      {/* golden route to the ready hospital */}
+      <path className="draw-route" d="M78 262C140 290 230 270 290 206S348 118 382 84" fill="none" stroke="#E8A006" strokeWidth="7.500" strokeLinecap="round" />
+      <g transform="translate(78 262)">
+        <circle className="pulse-ring" r="14" fill="none" stroke="#0C1E33" strokeWidth="2" />
+        <circle r="9" fill="#0C1E33" stroke="#fff" strokeWidth="3" />
+      </g>
+      <g transform="translate(382 84)"><circle r="20" fill="#0E8F57" stroke="#fff" strokeWidth="3" /><path d="M-8 1l5 5 10-11" stroke="#fff" strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></g>
       <g fontFamily="Public Sans Variable, system-ui, sans-serif" fontSize="13" fontWeight="700">
-        <rect x="52" y="272" width="104" height="26" rx="13" fill="#fff" /><text x="104" y="289" textAnchor="middle" fill="#0C1E33">Ambulance</text>
-        <rect x="14" y="150" width="150" height="40" rx="12" fill="#fff" />
-        <text x="89" y="167" textAnchor="middle" fill="#A02218">Nearest · 2 km</text><text x="89" y="182" textAnchor="middle" fontWeight="500" fill="#566A7E">no heart-attack lab</text>
-        <rect x="238" y="22" width="190" height="40" rx="12" fill="#fff" />
-        <text x="333" y="39" textAnchor="middle" fill="#08633C">GoldenRoute pick · 9 km</text><text x="333" y="54" textAnchor="middle" fontWeight="500" fill="#566A7E">lab ready, specialist on duty</text>
+        <rect x="26" y="290" width="104" height="28" rx="14" fill="#fff" /><text x="78" y="309" textAnchor="middle" fill="#0C1E33">Ambulance</text>
+        <rect x="24" y="116" width="160" height="42" rx="12" fill="#fff" />
+        <text x="104" y="134" textAnchor="middle" fill="#A02218">Nearest · 2 km</text><text x="104" y="150" textAnchor="middle" fontWeight="500" fill="#566A7E">no heart-attack lab</text>
+        <rect x="232" y="22" width="206" height="42" rx="12" fill="#fff" />
+        <text x="335" y="40" textAnchor="middle" fill="#08633C">GoldenRoute pick · 9 km</text><text x="335" y="56" textAnchor="middle" fontWeight="500" fill="#566A7E">lab ready, specialist on duty</text>
       </g>
     </svg>
   );

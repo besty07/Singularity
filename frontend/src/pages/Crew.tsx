@@ -5,7 +5,7 @@ import { GoButton } from "../components/GoButton";
 import { api, setCrewMode } from "../lib/api";
 import { inMumbaiBox } from "../lib/geoRoute";
 import { useInterval } from "../lib/hooks";
-import { LANGS, translate, type Lang } from "../lib/i18n";
+import { t } from "../lib/text";
 import { outbox } from "../lib/outbox";
 import { getPrefs, setPrefs } from "../lib/prefs";
 import type { DemoPoint } from "../lib/types";
@@ -18,8 +18,6 @@ import { useCrew } from "./crew/crewStore";
 
 export default function Crew() {
   const nav = useNavigate();
-  const lang = useNet((s) => s.lang);
-  const setLang = useNet((s) => s.setLang);
   const crew = useCrew();
   const { phase, prefs, ambulanceId, trip } = crew;
   const [dev, setDev] = useState(false);
@@ -37,7 +35,6 @@ export default function Crew() {
       if (q.get("amb")) await setPrefs({ ambulanceId: q.get("amb")! });
       const p = await getPrefs();
       if (!p.ambulanceId) { nav("/"); return; }
-      if (p.lang) setLang(p.lang);
       await crew.init(p);
       setReady(true);
       const start = q.get("start");
@@ -109,8 +106,7 @@ export default function Crew() {
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hereKey]);
-  const locText = place || (prefs.startPoint ? prefs.startPoint.name : crew.geoPos ? translate(lang, "gps") : crew.ambPos ? translate(lang, "lastKnown") : "–");
-  const changeLang = async (l: Lang) => { setLang(l); await setPrefs({ lang: l }); };
+  const locText = place || (prefs.startPoint ? prefs.startPoint.name : crew.geoPos ? t("gps") : crew.ambPos ? t("lastKnown") : "–");
   const pick = async (p: DemoPoint | null) => {
     const next = await setPrefs({ startPoint: p });
     crew.setPrefsLocal(next);
@@ -127,12 +123,6 @@ export default function Crew() {
             <div className="font-display text-[20px] font-extrabold leading-tight">{ambulanceId}</div>
             <div className="truncate text-[13px] text-muted">{locText}</div>
           </div>
-          <div className="flex items-center gap-1" onPointerDown={(e) => e.stopPropagation()}>
-            {LANGS.map((l) => (
-              <button key={l.id} onClick={() => void changeLang(l.id)}
-                className={`min-h-[40px] min-w-[44px] rounded-lg border px-2 text-[15px] font-bold ${lang === l.id ? "border-gold bg-gold/20" : "border-line"}`}>{l.label}</button>
-            ))}
-          </div>
         </div>
         <div className="mt-1 flex items-center justify-between gap-2">
           <ConnChip />
@@ -140,14 +130,14 @@ export default function Crew() {
         </div>
       </header>
       <main className="relative min-h-0 flex-1">
-        {phase === "C1" && <C1 lang={lang} />}
-        {phase === "C2" && <C2 lang={lang} />}
-        {phase === "C3" && <C3 lang={lang} />}
+        {phase === "C1" && <C1 />}
+        {phase === "C2" && <C2 />}
+        {phase === "C3" && <C3 />}
         {phase === "DONE" && (
           <div className="flex h-full flex-col items-center justify-center gap-6 p-6 text-center">
             <div className="flex h-24 w-24 items-center justify-center rounded-full bg-go/20 text-go-ink"><svg viewBox="0 0 24 24" className="h-14 w-14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.500 4.500L19 7.500" /></svg></div>
-            <h1 className="font-display text-[30px] font-extrabold">{translate(lang, "arrivedTitle")}</h1>
-            <div className="w-full"><GoButton onClick={crew.reset}>{translate(lang, "newCase")}</GoButton></div>
+            <h1 className="font-display text-[30px] font-extrabold">{t("arrivedTitle")}</h1>
+            <div className="w-full"><GoButton onClick={crew.reset}>{t("newCase")}</GoButton></div>
           </div>
         )}
       </main>
@@ -155,15 +145,15 @@ export default function Crew() {
       {dev && (
         <div className="fixed inset-0 z-[2000] flex items-end bg-black/70" onClick={() => setDev(false)}>
           <div className="sheet pb-safe w-full max-w-[520px] space-y-2 rounded-t-3xl border-t border-line bg-surface p-4 mx-auto" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-[18px] font-bold text-muted">{translate(lang, "demoStart")}</h2>
+            <h2 className="text-[18px] font-bold text-muted">{t("demoStart")}</h2>
             <div className="grid grid-cols-2 gap-2">
               {points.map((p) => (
                 <button key={p.id} onClick={() => void pick(p)}
                   className={`min-h-[56px] rounded-xl border px-2 text-[17px] font-semibold ${prefs.startPoint?.id === p.id ? "border-go bg-go/20" : "border-line bg-raised"}`}>{p.name}</button>
               ))}
             </div>
-            <button className="min-h-[52px] w-full rounded-xl border border-line text-[16px]" onClick={() => void pick(null)}>{translate(lang, "lastKnown")} / {translate(lang, "gps")}</button>
-            <button className="min-h-[52px] w-full rounded-xl border border-line text-[16px]" onClick={() => nav("/")}>{translate(lang, "changeAmbulance")}</button>
+            <button className="min-h-[52px] w-full rounded-xl border border-line text-[16px]" onClick={() => void pick(null)}>{t("lastKnown")} / {t("gps")}</button>
+            <button className="min-h-[52px] w-full rounded-xl border border-line text-[16px]" onClick={() => nav("/")}>{t("changeAmbulance")}</button>
           </div>
         </div>
       )}

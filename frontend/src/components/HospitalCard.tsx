@@ -1,11 +1,10 @@
-import { translate, type Key, type Lang } from "../lib/i18n";
+import { t } from "../lib/text";
 import { fmtMin, hospitalLabel } from "../lib/format";
 import type { Rec } from "../lib/types";
 import { Chip, Dot } from "./Chip";
 
 /** One recommended hospital. Each fact appears once: name, time, distance, what's ready, how sure, and why. */
-export function HospitalCard({ rec, lang }: { rec: Rec; lang: Lang }) {
-  const t = (k: Key) => translate(lang, k);
+export function HospitalCard({ rec }: { rec: Rec }) {
   const trust = rec.confidence === "High" ? t("trustHigh") : rec.confidence === "Medium" ? t("trustMed") : t("trustLow");
   const dot = rec.confidence === "High" ? "green" : rec.confidence === "Medium" ? "amber" : "red";
   const source = rec.tier === "A" ? t("dataLive") : rec.tier === "B" ? t("dataStaff") : t("dataEst");
