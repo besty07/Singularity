@@ -6,6 +6,21 @@ from datetime import timedelta, timezone
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+def _load_dotenv() -> None:
+    """Read KEY=VALUE lines from goldenroute/.env (git-ignored) without overriding real environment variables."""
+    f = BASE_DIR.parent / ".env"
+    if not f.exists():
+        return
+    for line in f.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+_load_dotenv()
 DATA_DIR = BASE_DIR / "data"
 ROUTES_CACHE_DIR = DATA_DIR / "routes_cache"
 DB_PATH = Path(os.environ.get("GR_DB_PATH", str(DATA_DIR / "goldenroute.db")))

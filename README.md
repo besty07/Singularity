@@ -19,7 +19,7 @@ Works offline after install (OSRM and map tiles are optional and fail gracefully
 | Open-Meteo weather (REAL) | Demo control > "Use real Mumbai weather" turns live rain into the monsoon level | none |
 | OpenStreetMap hospitals (REAL) | Control room > "Show real hospitals" draws ~1,480 named hospitals; Demo control compares our 15 demo hospitals with OSM | none |
 | OpenStreetMap place names (REAL) | Crew header shows "Ghatkopar East" instead of "Last known position" (Nominatim, cached, 1 request/second, generic User-Agent) | none |
-| TomTom live traffic (REAL) | Demo control > "Use live traffic": a citywide congestion factor (4 probe corridors, cached 5 min) replaces the rush-hour table | free key: `GR_TOMTOM_KEY=... ./run.sh` |
+| TomTom live traffic (REAL) | Demo control > "Use live traffic": a citywide congestion factor (4 probe corridors, cached 5 min) replaces the rush-hour table | free key: copy `.env.example` to `.env` and paste it after `GR_TOMTOM_KEY=` |
 | OSRM roads (REAL) | Route geometry and durations (pre-cached for the demo start points) | none |
 
 Shipped caches work with zero internet: `backend/data/osm_hospitals.json`, `geocode_cache.json`, `routes_cache/`. Refresh them online with
