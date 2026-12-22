@@ -35,7 +35,7 @@ Coordinate check finding: 7 of 15 demo hospitals match a same-name real hospital
 | T3 Tier A feed silent 30 min | `test_readiness.py::test_T3_*` |
 | T4 decline -> suggestion -> SWITCH | `test_redirect.py`, `test_api.py::test_end_to_end_flow_T4_T6_T7` |
 | T5 monsoon 3 | `test_eta.py::test_T5_*`, `test_flood_exclusion_*` |
-| T6 outage + queue, no duplicates | duplicate `event_id` in `test_api.py`; client side `offlineQueue.test.ts`; manual checklist M5 |
+| T6 outage + queue, no duplicates | duplicate `event_id` in `test_api.py`; client side `offlineQueue.test.ts`; manual checklist M4 |
 | T7 / T8 privacy | `test_privacy.py`, `test_api.py` |
 | T9 impact simulator | `test_impact.py` |
 | T10 latency | `test_matching.py::test_matching_latency`, `test_api.py::test_T10_*` (tile-to-recommendation under 1 s is a manual check, M1) |
