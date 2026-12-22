@@ -5,6 +5,8 @@ _tmp = tempfile.mkdtemp(prefix="gr_test_")
 os.environ["GR_DB_PATH"] = os.path.join(_tmp, "test.db")
 os.environ["GR_OSRM"] = "0"          # tests never touch the network
 os.environ["GR_WEATHER"] = "0"
+os.environ["GR_OSM"] = "0"
+os.environ["GR_TOMTOM_KEY"] = ""
 
 import pytest  # noqa: E402
 from sqlmodel import Session  # noqa: E402

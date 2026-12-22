@@ -21,7 +21,7 @@ body { @apply bg-bg font-sans text-ink antialiased; -webkit-tap-highlight-color:
 h1, h2, h3, .font-display { font-family: "Bricolage Grotesque Variable", system-ui, sans-serif; letter-spacing: -0.01em; }
 button { touch-action: manipulation; }
 :focus-visible { outline: 3px solid rgb(var(--info)); outline-offset: 2px; border-radius: 8px; }
-.leaflet-container { background: #dfe8ee; font-family: inherit; }
+.leaflet-container { background: #dfe8ee; font-family: inherit; z-index: 0; isolation: isolate; }   /* contain Leaflet's own z-indexes so sheets and banners stay on top */
 .theme-dark .leaflet-container { background: #0e2236; }
 .theme-dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.8) contrast(.9) saturate(.7); }
 .gr-marker { background: transparent; border: 0; }

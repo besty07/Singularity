@@ -66,6 +66,25 @@ EARTH_RADIUS_KM = 6371.0088
 OSRM_URL = os.environ.get("GR_OSRM_URL", "https://router.project-osrm.org")
 OSRM_ENABLED = os.environ.get("GR_OSRM", "1") == "1"
 WEATHER_ENABLED = os.environ.get("GR_WEATHER", "1") == "1"   # Open-Meteo live weather (no key)
+OSM_ENABLED = os.environ.get("GR_OSM", "1") == "1"            # Overpass (hospitals) + Nominatim (place names)
+OVERPASS_URL = "https://overpass-api.de/api/interpreter"
+OVERPASS_TIMEOUT_S = 90.0                                      # the full-city query takes ~50 s; only run by the cache script/background refresh
+NOMINATIM_URL = "https://nominatim.openstreetmap.org/reverse"
+OSM_USER_AGENT = "GoldenRoute-demo/1.0 (hackathon prototype)"   # generic: no personal contact details
+OSM_BBOX = (18.85, 72.75, 19.35, 73.15)                        # south, west, north, east
+OSM_CACHE_TTL_S = 7 * 24 * 3600.0
+OSM_MATCH_M = 500.0                                            # seed hospital counts as "matching OSM" within this distance
+GEOCODE_DECIMALS = 3                                           # ~110 m cache cells
+GEOCODE_MIN_GAP_S = 1.1                                        # Nominatim usage policy: max 1 request per second
+TOMTOM_KEY = os.environ.get("GR_TOMTOM_KEY", "")               # optional; enables live traffic
+TRAFFIC_CACHE_S = 300.0
+TRAFFIC_FACTOR_MIN, TRAFFIC_FACTOR_MAX = 1.0, 3.0
+TRAFFIC_PROBES = (   # (name, from lat/lng, to lat/lng): corridors sampled for the citywide live factor
+    ("Bandra-Andheri (WEH)", (19.0596, 72.8295), (19.1136, 72.8697)),
+    ("Ghatkopar-Mulund (LBS)", (19.0860, 72.9080), (19.1726, 72.9425)),
+    ("Sion-Chembur", (19.0390, 72.8619), (19.0522, 72.8994)),
+    ("Dadar-Colaba", (19.0178, 72.8478), (18.9067, 72.8147)),
+)
 OSRM_TIMEOUT_S = 2.5
 OSRM_FAIL_COOLDOWN_S = 60.0     # circuit breaker after a failed call
 ROUTE_KEY_DECIMALS = 4

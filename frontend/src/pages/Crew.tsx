@@ -25,6 +25,7 @@ export default function Crew() {
   const [dev, setDev] = useState(false);
   const [points, setPoints] = useState<DemoPoint[]>([]);
   const [ready, setReady] = useState(false);
+  const [place, setPlace] = useState("");
   const press = useRef<ReturnType<typeof setTimeout>>();
   const caseId = trip?.case?.id ?? null;
 
@@ -40,7 +41,9 @@ export default function Crew() {
       await crew.init(p);
       setReady(true);
       const start = q.get("start");
-      if (start && useCrew.getState().phase === "C1") void useCrew.getState().startCase(start);
+      if (start && useCrew.getState().phase === "C1") {
+        void useCrew.getState().startCase(start).then(() => { if (q.get("go") === "1") void useCrew.getState().go(); });
+      }
       try { // last simulated position of this ambulance (used silently when GPS is unavailable)
         const a = (await api.ambulances()).find((x) => x.id === p.ambulanceId);
         if (a) crew.setAmbPos([a.lat, a.lng]);
@@ -96,7 +99,17 @@ export default function Crew() {
   const startPress = () => { press.current = setTimeout(() => void openDev(), 1000); };
   const endPress = () => press.current && clearTimeout(press.current);
 
-  const locText = prefs.startPoint ? prefs.startPoint.name : crew.geoPos ? translate(lang, "gps") : crew.ambPos ? translate(lang, "lastKnown") : "–";
+  // Place name for the current position (e.g. "Ghatkopar East"), from OpenStreetMap via the backend; cached.
+  const here = prefs.startPoint ? ([prefs.startPoint.lat, prefs.startPoint.lng] as const) : crew.geoPos ?? crew.ambPos;
+  const hereKey = here ? `${here[0].toFixed(3)},${here[1].toFixed(3)}` : "";
+  useEffect(() => {
+    if (!here) return;
+    let alive = true;
+    api.geocode(here[0], here[1]).then((r) => alive && setPlace(r.name)).catch(() => undefined);
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hereKey]);
+  const locText = place || (prefs.startPoint ? prefs.startPoint.name : crew.geoPos ? translate(lang, "gps") : crew.ambPos ? translate(lang, "lastKnown") : "–");
   const changeLang = async (l: Lang) => { setLang(l); await setPrefs({ lang: l }); };
   const pick = async (p: DemoPoint | null) => {
     const next = await setPrefs({ startPoint: p });

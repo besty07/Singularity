@@ -106,6 +106,7 @@ class SimConfigBody(BaseModel):
     speed_x: Optional[int] = Field(default=None, ge=1, le=100)
     strategy: Optional[Literal["goldenroute", "nearest"]] = None
     live_weather: Optional[bool] = None
+    live_traffic: Optional[bool] = None
 
 
 class DiversionBody(BaseModel):

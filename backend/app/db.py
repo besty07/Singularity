@@ -34,8 +34,9 @@ def _migrate() -> None:
 
     with get_engine().begin() as conn:
         cols = {r[1] for r in conn.execute(text("PRAGMA table_info(sim_config)"))}
-        if cols and "live_weather" not in cols:
-            conn.execute(text("ALTER TABLE sim_config ADD COLUMN live_weather BOOLEAN DEFAULT 0"))
+        for col in ("live_weather", "live_traffic"):
+            if cols and col not in cols:
+                conn.execute(text(f"ALTER TABLE sim_config ADD COLUMN {col} BOOLEAN DEFAULT 0"))
 
 
 def get_session() -> Iterator[Session]:

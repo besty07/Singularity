@@ -47,7 +47,7 @@ def _reset(session: Session, hour: float | None, monsoon: int, outage: bool = Fa
         _place(session, a.id, pid)
     cfg = get_sim_config(session)
     cfg.hour_override, cfg.monsoon_level, cfg.network_outage = hour, monsoon, outage
-    cfg.speed_x, cfg.strategy, cfg.live_weather = 1, "goldenroute", False
+    cfg.speed_x, cfg.strategy, cfg.live_weather, cfg.live_traffic = 1, "goldenroute", False, False
     session.add(cfg)
     session.commit()
 

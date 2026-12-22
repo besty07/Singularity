@@ -140,6 +140,7 @@ class SimConfig(SQLModel, table=True):
     speed_x: int = 1
     strategy: str = "goldenroute"     # goldenroute | nearest
     live_weather: bool = False        # use real Open-Meteo rain for the monsoon level
+    live_traffic: bool = False        # use TomTom live traffic (needs GR_TOMTOM_KEY)
 
 
 class AuditLog(SQLModel, table=True):

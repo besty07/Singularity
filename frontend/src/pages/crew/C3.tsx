@@ -99,13 +99,13 @@ export default function C3({ lang }: { lang: Lang }) {
   };
 
   return (
-    <div className="relative h-full">
+    <div className="absolute inset-0 overflow-hidden">
       <MapView
         fit={coords.length ? [coords[0], coords[coords.length - 1]] : [pos]}
         follow={pos}
         lines={[{ id: "route", coords, color: "#E8A006" }]}
         markers={[
-          { id: "amb", lat: pos[0], lng: pos[1], html: dot("#F2A100", 30, "🚑"), size: 30, title: "Ambulance" },
+          { id: "amb", lat: pos[0], lng: pos[1], html: dot("#E8A006", 28, "A"), size: 28, title: "Ambulance" },
           { id: "hosp", lat: trip.hospital.lat, lng: trip.hospital.lng, html: dot("#1FA64A", 28, "H"), size: 28, title: trip.hospital.name },
         ]}
       />

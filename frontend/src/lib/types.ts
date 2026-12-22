@@ -47,7 +47,7 @@ export interface PreAlertRow {
 }
 export interface SimConfig {
   monsoon_level: number; hour_override: number | null; network_outage: boolean; speed_x: number;
-  strategy: "goldenroute" | "nearest"; effective_hour: number; live_weather: boolean; effective_monsoon: number;
+  strategy: "goldenroute" | "nearest"; effective_hour: number; live_weather: boolean; effective_monsoon: number; live_traffic: boolean; traffic_key: boolean;
 }
 export interface ImpactMetrics {
   mean_ttr_min: number; p90_ttr_min: number; redirect_rate: number; mean_redirects: number; first_hospital_right_pct: number;
@@ -59,6 +59,7 @@ export interface ImpactResult {
 export interface WsMessage { type: string; ts: number; data: Record<string, unknown> }
 export interface DemoPoint { id: string; name: string; lat: number; lng: number }
 export interface Overview {
+  traffic: { factor: number; label: string; live: boolean; has_key: boolean };
   hour: number; monsoon_level: number; live_weather: boolean; hospitals: number; not_accepting: number; active_cases: number;
   ready_now: Record<string, number>;
   weather: { available: boolean; temp_c?: number; description?: string; precip_mm?: number; wind_kmh?: number };

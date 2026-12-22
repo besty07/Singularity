@@ -71,6 +71,10 @@ export function friendly(e: unknown): string {
 export const api = {
   hospitals: () => request<HospitalRow[]>("GET", "/api/hospitals"),
   overview: () => request<Overview>("GET", "/api/overview"),
+  osmHospitals: () => request<{ available: boolean; count: number; hospitals: { id: string; name: string; lat: number; lng: number }[] }>("GET", "/api/osm/hospitals"),
+  osmCheck: () => request<{ matched: number; total: number; rows: { id: string; name: string; status: string; distance_m: number | null; nearest: { name: string } | null }[] }>("GET", "/api/osm/check"),
+  geocode: (lat: number, lng: number) => request<{ name: string; source: string }>("GET", `/api/geocode?lat=${lat}&lng=${lng}`),
+  traffic: () => request<{ available: boolean; has_key: boolean; factor: number | null; probes: { name: string; factor: number }[] }>("GET", "/api/traffic"),
   ambulances: () => request<Ambulance[]>("GET", "/api/ambulances"),
   demoPoints: () => request<DemoPoint[]>("GET", "/api/demo-points"),
   floodZones: () => request<{ id: string; name: string; lat: number; lng: number; radius_m: number }[]>("GET", "/api/flood-zones"),

@@ -91,7 +91,7 @@ export default function Landing() {
       <section aria-label="Right now" className="card grid gap-px overflow-hidden bg-line p-0 sm:grid-cols-2 lg:grid-cols-4">
         {[
           { k: "Mumbai weather", v: !ov ? "Loading…" : w?.available ? `${Math.round(w.temp_c ?? 0)}°C, ${w.description}` : "Not available offline", s: ov ? (w?.available ? "Live from Open-Meteo" : "Using the demo rain setting") : "" },
-          { k: "Rain level used", v: ov ? RAIN[ov.monsoon_level] : "–", s: ov ? (ov.live_weather ? "Follows the live weather" : "Set in Demo control") : "" },
+          { k: "Roads right now", v: ov ? `${ov.traffic.label}, ${RAIN[ov.monsoon_level].toLowerCase()}` : "–", s: ov ? (ov.traffic.live ? "Live traffic from TomTom" : "Rush-hour model (simulated)") : "" },
           { k: "Ready for a heart attack", v: ov ? `${ov.ready_now.cardiac} of ${ov.hospitals} hospitals` : "–", s: ov ? `Demo clock ${clock(ov.hour)}` : "" },
           { k: "Ambulances on a call", v: ov ? String(ov.active_cases) : "–", s: ov && ov.not_accepting > 0 ? `${ov.not_accepting} hospital(s) not accepting` : "All hospitals accepting" },
         ].map((x) => (

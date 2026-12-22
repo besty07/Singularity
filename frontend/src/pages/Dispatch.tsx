@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Chip, DecisionBanner, Dot, Empty, ErrorChip } from "../components/Chip";
 import { MapView, dot } from "../components/MapView";
 import { TopBar } from "../components/TopBar";
@@ -27,6 +27,8 @@ export default function Dispatch() {
   const [reason, setReason] = useState("");
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
+  const [osm, setOsm] = useState<{ id: string; name: string; lat: number; lng: number }[]>([]);
+  const [showOsm, setShowOsm] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -35,6 +37,9 @@ export default function Dispatch() {
     } catch (e) { setErr(friendly(e)); }
   }, []);
   useLive("dispatcher", "", load);
+  useEffect(() => {
+    if (showOsm && osm.length === 0) void api.osmHospitals().then((r) => setOsm(r.hospitals)).catch(() => setErr("Real hospital layer is unavailable right now."));
+  }, [showOsm, osm.length]);
 
   const selected = cases?.find((c) => c.id === sel) ?? null;
   const hname = (id: string | null) => hospitals.find((h) => h.id === id)?.name ?? "Not chosen yet";
@@ -51,10 +56,10 @@ export default function Dispatch() {
   ], [hospitals, ambs]);
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex min-h-full flex-col lg:h-full">
       <TopBar title="Control room" />
       {err && <div className="p-2"><ErrorChip message={err} onRetry={load} /></div>}
-      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[330px_1fr_410px]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[330px_1fr_410px] lg:grid-rows-[minmax(0,1fr)]">
         <section className="overflow-y-auto border-r border-line p-3 text-[15px]">
           <h2 className="mb-2 font-display text-[18px] font-extrabold">Active cases</h2>
           {cases == null && <div className="skeleton h-24" />}
@@ -86,8 +91,15 @@ export default function Dispatch() {
             </div>
           )}
         </section>
-        <section className="relative min-h-[320px]">
-          <MapView markers={markers} fit={[[19.07, 72.88], [19.2, 72.97], [18.92, 72.82]]} />
+        <section className="relative h-[380px] lg:h-auto lg:min-h-0">
+          <MapView markers={markers} dots={showOsm ? osm.map((o) => ({ id: o.id, lat: o.lat, lng: o.lng, title: o.name })) : []} fit={[[19.07, 72.88], [19.2, 72.97], [18.92, 72.82]]} />
+          <button onClick={() => setShowOsm((v) => !v)} className="absolute left-3 top-3 z-[500] rounded-xl border border-line bg-surface px-3 py-2 text-[14px] font-semibold shadow-card">
+            {showOsm ? `Real hospitals shown: ${osm.length || "loading…"}. Tap to hide` : "Show real hospitals from OpenStreetMap"}
+          </button>
+          <div className="absolute bottom-3 left-3 z-[500] rounded-xl bg-surface/95 px-3 py-2 text-[12px] shadow-card">
+            <span className="mr-3"><b className="text-go-ink">●</b> Live</span><span className="mr-3"><b className="text-info-ink">●</b> Staff-confirmed</span>
+            <span className="mr-3"><b className="text-gold-ink">●</b> Estimated</span><span className="mr-3"><b className="text-danger-ink">●</b> Closed</span>{showOsm && <span><b className="text-muted">●</b> Other real hospitals</span>}
+          </div>
         </section>
         <section className="overflow-y-auto border-l border-line p-3 text-[14px]">
           <h2 className="font-display text-[18px] font-extrabold">Hospitals</h2>

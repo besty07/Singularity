@@ -10,7 +10,7 @@ from sqlmodel import Session, select
 from .. import config
 from ..models import Hospital, Readiness, SimConfig, utcnow
 from . import eta as etam
-from . import explain, geo, matching, privacy, readiness
+from . import explain, geo, matching, readiness
 from .types import Candidate, HospitalState, MatchResult, Ranked
 
 LatLng = tuple[float, float]
@@ -51,6 +51,16 @@ def effective_rain(cfg: SimConfig) -> int:
     return cfg.monsoon_level
 
 
+def effective_traffic(cfg: SimConfig) -> Optional[float]:
+    """Live citywide congestion factor when 'live traffic' is on and a TomTom key works; otherwise None (table model)."""
+    if cfg.live_traffic:
+        from . import traffic
+        t = traffic.current()
+        if t.get("available"):
+            return float(t["factor"])
+    return None
+
+
 def to_state(h: Hospital, r: Readiness, now: datetime) -> HospitalState:
     return HospitalState(
         id=h.id, name=h.name, area=h.area, lat=h.lat, lng=h.lng, type=h.type, tier=h.tier, caps=dict(h.caps),
@@ -65,21 +75,21 @@ def load_states(session: Session, now: Optional[datetime] = None) -> list[Hospit
     return [to_state(h, r, now) for h, r in rows]
 
 
-def inter_eta_fn(states: Iterable[HospitalState], hour: float, rain: int) -> Callable[[str, str], float]:
+def inter_eta_fn(states: Iterable[HospitalState], hour: float, rain: int, live: Optional[float] = None) -> Callable[[str, str], float]:
     pos = {s.id: (s.lat, s.lng) for s in states}
     memo: dict[tuple[str, str], float] = {}
 
     def f(a: str, b: str) -> float:
         k = (a, b)
         if k not in memo:
-            memo[k] = etam.fast_eta_min(pos[a], pos[b], hour, rain)
+            memo[k] = etam.fast_eta_min(pos[a], pos[b], hour, rain, live)
         return memo[k]
     return f
 
 
 def build_candidates(states: list[HospitalState], origin: LatLng, case_type: str, hour: float, rain: int,
-                     allow_network: bool = False, exclude: Iterable[str] = ()) -> list[Candidate]:
-    ctx = etam.EtaContext(hour=hour, rain_level=rain, allow_network=allow_network)
+                     allow_network: bool = False, exclude: Iterable[str] = (), live: Optional[float] = None) -> list[Candidate]:
+    ctx = etam.EtaContext(hour=hour, rain_level=rain, allow_network=allow_network, live_cong=live)
     reqs = config.CASE_REQUIREMENTS[case_type]["hard"]
     skip = set(exclude)
     out = []
@@ -136,10 +146,10 @@ class Recommendation:
 def recommend(session: Session, origin: LatLng, case_type: str, exclude: Iterable[str] = (),
               allow_network: bool = False, strategy: Optional[str] = None) -> Recommendation:
     cfg = get_sim_config(session)
-    hour, rain = effective_hour(cfg), effective_rain(cfg)
+    hour, rain, live = effective_hour(cfg), effective_rain(cfg), effective_traffic(cfg)
     states = load_states(session)
-    cands = build_candidates(states, origin, case_type, hour, rain, allow_network, exclude)
-    inter = inter_eta_fn(states, hour, rain)
+    cands = build_candidates(states, origin, case_type, hour, rain, allow_network, exclude, live)
+    inter = inter_eta_fn(states, hour, rain, live)
     strat = strategy or cfg.strategy
     match = matching.nearest_first(cands, case_type, inter) if strat == "nearest" else matching.rank(cands, case_type, inter)
     recs = [rec_to_dict(r, match, case_type, i) for i, r in enumerate(match.ranked)]

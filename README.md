@@ -13,10 +13,18 @@ make test           # pytest (backend) + vitest (frontend)   (no make? see "Test
 Open http://localhost:8000 (role picker). API docs: `/docs`. WebSocket: `/ws?role=&id=`. `make seed` resets the DB.
 Works offline after install (OSRM and map tiles are optional and fail gracefully; a real-OSRM route cache for every demo start x hospital ships in `backend/data/routes_cache/`).
 
-## Live data
-- **Real weather:** Mumbai rain and temperature come live from Open-Meteo (free, no key, cached 10 min). In Demo control, "Use real Mumbai weather" turns the rain level into the monsoon level that drives ETAs and flood-road closures. Offline, it silently falls back to the manual setting.
-- **Real roads:** OSRM routes (pre-cached for the demo start points; live when reachable).
-- Everything about hospital readiness and traffic stays simulated and is labelled as such.
+## Live data (all optional, all fall back offline)
+| Feed | What it does | Key? |
+|---|---|---|
+| Open-Meteo weather (REAL) | Demo control > "Use real Mumbai weather" turns live rain into the monsoon level | none |
+| OpenStreetMap hospitals (REAL) | Control room > "Show real hospitals" draws ~1,480 named hospitals; Demo control compares our 15 demo hospitals with OSM | none |
+| OpenStreetMap place names (REAL) | Crew header shows "Ghatkopar East" instead of "Last known position" (Nominatim, cached, 1 request/second, generic User-Agent) | none |
+| TomTom live traffic (REAL) | Demo control > "Use live traffic": a citywide congestion factor (4 probe corridors, cached 5 min) replaces the rush-hour table | free key: `GR_TOMTOM_KEY=... ./run.sh` |
+| OSRM roads (REAL) | Route geometry and durations (pre-cached for the demo start points) | none |
+
+Shipped caches work with zero internet: `backend/data/osm_hospitals.json`, `geocode_cache.json`, `routes_cache/`. Refresh them online with
+`python scripts/build_osm_cache.py` (about a minute) and `python scripts/build_route_cache.py --force`.
+Coordinate check finding: 7 of 15 demo hospitals match a same-name real hospital within 500 m, 5 are 0.6-1.3 km away (Rajawadi, Cooper, Bhabha, Jupiter, Apollo), 3 could not be matched by name (KEM, Fortis Mulund, Breach Candy). We did not move them (route cache and scenarios depend on them); fix `hospitals.json`, then rebuild the route cache.
 
 ## Tests
 `cd backend && ../.venv/Scripts/python -m pytest -q tests` (Linux/macOS: `.venv/bin/python`), and `cd frontend && npx vitest run`.

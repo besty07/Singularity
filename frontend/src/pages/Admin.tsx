@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Chip, Empty, ErrorChip } from "../components/Chip";
 import { TopBar } from "../components/TopBar";
 import { api, friendly } from "../lib/api";
@@ -74,6 +74,8 @@ export default function Admin() {
   const [busy, setBusy] = useState(false);
   const [hourDraft, setHourDraft] = useState(9);
   const [feedHosp, setFeedHosp] = useState("H05");
+  const [check, setCheck] = useState<Awaited<ReturnType<typeof api.osmCheck>> | null>(null);
+  useEffect(() => { void api.osmCheck().then(setCheck).catch(() => undefined); }, []);
 
   const load = useCallback(async () => {
     try {
@@ -130,6 +132,14 @@ export default function Admin() {
                 <div className="mt-2 flex gap-2"><button className={pill(cfg.hour_override != null)} onClick={() => void set({ hour_override: hourDraft })}>Use {clock(hourDraft)}</button>
                   <button className={pill(cfg.hour_override == null)} onClick={() => void set({ clear_hour: true })}>Use real time</button></div>
               </div>
+              <div>
+                <div className="mb-1 text-[14px] font-semibold">Traffic</div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button disabled={!cfg.traffic_key} className={`${pill(cfg.live_traffic)} disabled:opacity-50`} onClick={() => void set({ live_traffic: !cfg.live_traffic })}>{cfg.live_traffic ? "Using live traffic" : "Use live traffic"}</button>
+                  <span className="text-[13px] text-muted">{ov ? `Now: ${ov.traffic.label} (×${ov.traffic.factor.toFixed(1)}), ${ov.traffic.live ? "live" : "rush-hour model"}` : ""}</span>
+                </div>
+                {!cfg.traffic_key && <p className="mt-1 text-[13px] text-muted">Needs a free TomTom key: start the server with GR_TOMTOM_KEY set. Until then the rush-hour model is used.</p>}
+              </div>
               <div className="flex flex-wrap items-center gap-2"><span className="w-28 text-[14px] font-semibold">Ambulance speed</span>
                 {[1, 5, 20].map((x) => <button key={x} className={pill(cfg.speed_x === x)} onClick={() => void set({ speed_x: x })}>{x}×</button>)}</div>
               <div className="flex flex-wrap items-center gap-2"><span className="w-28 text-[14px] font-semibold">Phone signal</span>
@@ -151,6 +161,19 @@ export default function Admin() {
             <Section title="Does it actually help?" hint="Runs 100 random emergencies through both ways of choosing a hospital.">
               <button disabled={busy} className="min-h-[52px] w-full rounded-xl bg-ink font-display text-[17px] font-bold text-surface disabled:opacity-50" onClick={() => void runImpact()}>Run the 100-case test</button>
               {impact ? <ImpactTable r={impact} /> : <Empty>Results appear here.</Empty>}
+            </Section>
+            <Section title="Are our demo hospitals in the right place?" hint="Compared with real hospitals in OpenStreetMap.">
+              {check ? (<>
+                <p className="font-display text-[18px] font-extrabold">{check.matched} of {check.total} match a real hospital with the same name within 500 m</p>
+                <div className="max-h-56 space-y-1 overflow-y-auto text-[13px]">
+                  {check.rows.map((r) => (
+                    <div key={r.id} className="flex items-center justify-between gap-2 border-b border-line/60 py-1">
+                      <span>{r.name}</span>
+                      <span className="flex items-center gap-2 text-muted">{r.distance_m != null ? `${r.distance_m} m` : "–"}
+                        <Chip tone={r.status === "match" ? "green" : r.status === "near" ? "amber" : "red"}>{r.status === "match" ? "Matches" : r.status === "near" ? "Within 1.5 km" : "Not found"}</Chip></span>
+                    </div>))}
+                </div>
+              </>) : <Empty>Checking…</Empty>}
             </Section>
             <Section title="Privacy" hint="Closed cases lose their medical details after 24 hours. For the demo you can do it now.">
               <button className={pill(false)} onClick={async () => { const r = await api.purge(); setNote(`Cleared medical details from ${r.purged} closed case(s).`); }}>Clear closed cases now</button>

@@ -20,7 +20,8 @@ router = APIRouter(prefix="/api/sim", tags=["sim"])
 def config_dict(session: Session) -> dict[str, Any]:
     cfg = recommend.get_sim_config(session)
     return {"monsoon_level": cfg.monsoon_level, "live_weather": cfg.live_weather,
-            "effective_monsoon": recommend.effective_rain(cfg), "hour_override": cfg.hour_override, "network_outage": cfg.network_outage,
+            "effective_monsoon": recommend.effective_rain(cfg), "live_traffic": cfg.live_traffic,
+            "traffic_key": bool(config.TOMTOM_KEY), "hour_override": cfg.hour_override, "network_outage": cfg.network_outage,
             "speed_x": cfg.speed_x, "strategy": cfg.strategy, "effective_hour": round(recommend.effective_hour(cfg), 2)}
 
 
@@ -46,6 +47,8 @@ def set_config(body: SimConfigBody, session: Session = Depends(get_session)) -> 
         cfg.strategy = body.strategy
     if body.live_weather is not None:
         cfg.live_weather = body.live_weather
+    if body.live_traffic is not None:
+        cfg.live_traffic = body.live_traffic and bool(config.TOMTOM_KEY)
     session.add(cfg)
     cases_svc.audit(session, "admin", "admin", "CHANGE", "sim_config")
     session.commit()
