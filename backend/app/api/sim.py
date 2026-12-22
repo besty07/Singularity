@@ -19,7 +19,8 @@ router = APIRouter(prefix="/api/sim", tags=["sim"])
 
 def config_dict(session: Session) -> dict[str, Any]:
     cfg = recommend.get_sim_config(session)
-    return {"monsoon_level": cfg.monsoon_level, "hour_override": cfg.hour_override, "network_outage": cfg.network_outage,
+    return {"monsoon_level": cfg.monsoon_level, "live_weather": cfg.live_weather,
+            "effective_monsoon": recommend.effective_rain(cfg), "hour_override": cfg.hour_override, "network_outage": cfg.network_outage,
             "speed_x": cfg.speed_x, "strategy": cfg.strategy, "effective_hour": round(recommend.effective_hour(cfg), 2)}
 
 
@@ -43,6 +44,8 @@ def set_config(body: SimConfigBody, session: Session = Depends(get_session)) -> 
         cfg.speed_x = body.speed_x
     if body.strategy is not None:
         cfg.strategy = body.strategy
+    if body.live_weather is not None:
+        cfg.live_weather = body.live_weather
     session.add(cfg)
     cases_svc.audit(session, "admin", "admin", "CHANGE", "sim_config")
     session.commit()
@@ -95,7 +98,7 @@ def _run_impact(session: Session, body: ImpactBody) -> dict[str, Any]:
     cfg = recommend.get_sim_config(session)
     seed_v = config.GLOBAL_SEED if body.seed is None else body.seed
     hour = body.hour if body.hour is not None else cfg.hour_override
-    rain = body.monsoon_level if body.monsoon_level is not None else cfg.monsoon_level
+    rain = body.monsoon_level if body.monsoon_level is not None else recommend.effective_rain(cfg)
     if body.source == "live":
         statics, coords, world = _live_world(session)
     else:

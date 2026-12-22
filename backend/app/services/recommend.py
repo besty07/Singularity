@@ -14,7 +14,12 @@ from . import explain, geo, matching, privacy, readiness
 from .types import Candidate, HospitalState, MatchResult, Ranked
 
 LatLng = tuple[float, float]
-TIER_LABEL = {"A": "LIVE", "B": "CONFIRMED", "C": "PREDICTED"}
+TIER_LABEL = {"A": "Live", "B": "Staff-confirmed", "C": "Estimated"}
+PLAIN_LABELS = {  # crew-facing names for readiness resources
+    "cath_ready": "Heart-attack lab", "cardiologist": "Heart specialist", "ct_ready": "CT scanner",
+    "neurologist": "Brain specialist", "trauma_team": "Trauma team", "blood_ok": "Blood available",
+    "obgyn": "Maternity doctor", "icu_or_vent": "ICU or ventilator", "icu_free": "ICU bed", "vent_free": "Ventilator",
+}
 BELIEF_KEYS = ("icu_free", "vent_free", "diversion") + config.FLAG_FIELDS
 
 
@@ -34,6 +39,16 @@ def effective_hour(cfg: SimConfig, now_utc: Optional[datetime] = None) -> float:
     from datetime import timezone
     n = (now_utc or datetime.now(timezone.utc)).astimezone(config.IST)
     return n.hour + n.minute / 60.0
+
+
+def effective_rain(cfg: SimConfig) -> int:
+    """Monsoon level: the admin setting, or real Mumbai weather when 'live weather' is switched on."""
+    if cfg.live_weather:
+        from . import weather
+        w = weather.current()
+        if w.get("available"):
+            return int(w["suggested_level"])
+    return cfg.monsoon_level
 
 
 def to_state(h: Hospital, r: Readiness, now: datetime) -> HospitalState:
@@ -81,7 +96,7 @@ def _chips(r: Ranked, case_type: str) -> list[dict[str, str]]:
     keys = (reqs + soft)[:3]
     chips = []
     for k in keys:
-        label = privacy.RESOURCE_LABELS.get(k, k)
+        label = PLAIN_LABELS.get(k, k)
         if not readiness.structural_ok(k, r.hospital.caps):
             state = "missing"
         elif r.pready.eff_tier in ("A", "B") and readiness.resource_available(k, r.hospital.belief):
@@ -121,7 +136,7 @@ class Recommendation:
 def recommend(session: Session, origin: LatLng, case_type: str, exclude: Iterable[str] = (),
               allow_network: bool = False, strategy: Optional[str] = None) -> Recommendation:
     cfg = get_sim_config(session)
-    hour, rain = effective_hour(cfg), cfg.monsoon_level
+    hour, rain = effective_hour(cfg), effective_rain(cfg)
     states = load_states(session)
     cands = build_candidates(states, origin, case_type, hour, rain, allow_network, exclude)
     inter = inter_eta_fn(states, hour, rain)

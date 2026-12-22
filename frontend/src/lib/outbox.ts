@@ -26,6 +26,7 @@ export async function queueCaseEvent(action: string, body: Record<string, unknow
 }
 
 export async function flushOutbox(): Promise<void> {
+  if ((await outbox.size()) === 0) return;          // nothing queued: don't flash "Catching up"
   useNet.getState().setSyncing(true);
   try {
     await outbox.flush();

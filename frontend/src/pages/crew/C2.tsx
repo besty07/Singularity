@@ -15,7 +15,7 @@ export default function C2({ lang }: { lang: Lang }) {
     return (
       <div className="flex h-full flex-col justify-center gap-4 p-4">
         <ErrorChip message={recError === "noCachedRec" ? t("noCachedRec") : recError} onRetry={caseType ? () => void startCase(caseType) : undefined} />
-        <button className="min-h-[64px] rounded-2xl border border-border text-[20px] font-bold" onClick={reset}>←</button>
+        <button className="min-h-[64px] rounded-2xl border border-line text-[20px] font-bold" onClick={reset}>←</button>
       </div>
     );
   }
@@ -35,13 +35,13 @@ export default function C2({ lang }: { lang: Lang }) {
     <div className="flex h-full flex-col">
       <div className="flex-1 space-y-3 overflow-y-auto p-3">
         <div className="flex items-center justify-between">
-          <h1 className="text-[20px] font-bold text-muted">{t("goHere")}</h1>
+          <h1 className="font-display text-[20px] font-bold text-muted">{t("goHere")}</h1>
           <button className="min-h-[44px] px-2 text-[16px] text-muted underline" onClick={reset}>✕</button>
         </div>
-        {usingCached && <Chip tone="amber">{t("estimated")} · {t("serverSlow")}</Chip>}
-        <HospitalCard rec={rec} lang={lang} estimated={usingCached} />
+        {usingCached && <Chip tone="amber">{t("serverSlow")}</Chip>}
+        <HospitalCard rec={rec} lang={lang} />
         {others.length > 0 && (
-          <button className="min-h-[48px] w-full text-center text-[18px] font-semibold text-blue-300 underline" onClick={() => setSheet(true)}>
+          <button className="min-h-[48px] w-full text-center text-[18px] font-semibold text-info-ink underline" onClick={() => setSheet(true)}>
             {t("otherOptions")} ({others.length})
           </button>
         )}
@@ -51,14 +51,14 @@ export default function C2({ lang }: { lang: Lang }) {
       </div>
       {sheet && (
         <div className="fixed inset-0 z-[1000] flex items-end bg-black/60" onClick={() => setSheet(false)}>
-          <div className="sheet pb-safe w-full space-y-2 rounded-t-3xl border-t border-border bg-surface p-4" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-[18px] font-bold text-muted">{t("otherOptions")} · {t("swap")}</h2>
+          <div className="sheet pb-safe w-full space-y-2 rounded-t-3xl border-t border-line bg-surface p-4 shadow-card" onClick={(e) => e.stopPropagation()}>
+            <h2 className="text-[16px] font-semibold text-muted">{t("swap")}</h2>
             {others.map(({ r, i }) => (
-              <button key={r.hospital.id} className="flex min-h-[72px] w-full items-center justify-between rounded-xl border border-border bg-bg px-4 text-left"
+              <button key={r.hospital.id} className="flex min-h-[72px] w-full items-center justify-between rounded-xl border border-line bg-raised px-4 text-left"
                 onClick={() => { select(i); setSheet(false); }}>
                 <span>
                   <span className="block text-[20px] font-bold">{hospitalLabel(r.hospital)}</span>
-                  <span className="block text-[14px] text-muted">{r.chips.slice(0, 2).map((c) => c.label).join(" · ")} · {r.confidence}</span>
+                  <span className="block text-[14px] text-muted">{r.chips.slice(0, 2).map((c) => c.label).join(" · ")}</span>
                 </span>
                 <span className="text-[26px] font-extrabold">{fmtMin(r.eta_min)}<span className="text-[14px] font-semibold"> {t("min")}</span></span>
               </button>

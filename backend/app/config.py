@@ -65,6 +65,7 @@ M_PER_DEG_LNG_EQ = 111_320.0
 EARTH_RADIUS_KM = 6371.0088
 OSRM_URL = os.environ.get("GR_OSRM_URL", "https://router.project-osrm.org")
 OSRM_ENABLED = os.environ.get("GR_OSRM", "1") == "1"
+WEATHER_ENABLED = os.environ.get("GR_WEATHER", "1") == "1"   # Open-Meteo live weather (no key)
 OSRM_TIMEOUT_S = 2.5
 OSRM_FAIL_COOLDOWN_S = 60.0     # circuit breaker after a failed call
 ROUTE_KEY_DECIMALS = 4

@@ -1,7 +1,7 @@
 /** The single API client. Plain-language errors; the crew client blocks its own fetches during a simulated outage. */
 import { useNet } from "../store";
 import type {
-  Ambulance, CaseState, CreateCaseResponse, DemoPoint, DispatchCase, HospitalRow, ImpactResult, PreAlertRow, SimConfig,
+  Ambulance, CaseState, CreateCaseResponse, DemoPoint, DispatchCase, HospitalRow, ImpactResult, Overview, PreAlertRow, SimConfig,
 } from "./types";
 
 export class NetBlockedError extends Error {
@@ -70,6 +70,7 @@ export function friendly(e: unknown): string {
 
 export const api = {
   hospitals: () => request<HospitalRow[]>("GET", "/api/hospitals"),
+  overview: () => request<Overview>("GET", "/api/overview"),
   ambulances: () => request<Ambulance[]>("GET", "/api/ambulances"),
   demoPoints: () => request<DemoPoint[]>("GET", "/api/demo-points"),
   floodZones: () => request<{ id: string; name: string; lat: number; lng: number; radius_m: number }[]>("GET", "/api/flood-zones"),

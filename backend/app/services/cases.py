@@ -66,7 +66,7 @@ def _hospital(session: Session, hid: Optional[str]) -> Hospital:
 
 def _cfg_ctx(session: Session) -> etam.EtaContext:
     cfg = get_sim_config(session)
-    return etam.EtaContext(hour=recommend.effective_hour(cfg), rain_level=cfg.monsoon_level)
+    return etam.EtaContext(hour=recommend.effective_hour(cfg), rain_level=recommend.effective_rain(cfg))
 
 
 def primary_alert(session: Session, case_id: int, hospital_id: Optional[str]) -> Optional[PreAlert]:

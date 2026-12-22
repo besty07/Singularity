@@ -1,17 +1,24 @@
 import { useCallback, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Chip, DecisionBanner, Empty, ErrorChip, SimBadge, TierBadge } from "../components/Chip";
+import { Chip, DecisionBanner, Dot, Empty, ErrorChip } from "../components/Chip";
 import { MapView, dot } from "../components/MapView";
+import { TopBar } from "../components/TopBar";
 import { api, friendly } from "../lib/api";
-import { CASE_LABEL, ageText } from "../lib/format";
 import { OVERRIDE_REASONS } from "../lib/constants";
+import { CASE_LABEL, ageText } from "../lib/format";
 import type { Ambulance, DispatchCase, HospitalRow } from "../lib/types";
 import { useLive } from "../lib/ws";
 
-const TIER_COLOR = { A: "#1FA64A", B: "#2F80ED", C: "#F2A100" } as const;
+function caseStatus(c: DispatchCase): { tone: "gray" | "green" | "amber" | "red" | "blue"; text: string } {
+  if (c.redirect_suggestion) return { tone: "amber", text: "Switch suggested to the crew" };
+  if (c.alert_status === "UNACK") return { tone: "red", text: "Hospital has not replied" };
+  if (c.alert_status === "DECLINED") return { tone: "red", text: "Hospital declined" };
+  if (c.alert_status === "ACCEPTED") return { tone: "green", text: "Hospital accepted" };
+  if (c.alert_status === "SENT") return { tone: "blue", text: "Waiting for the hospital" };
+  return { tone: "gray", text: "Choosing a hospital" };
+}
+const freshness = (h: HospitalRow) => h.tier === "A" ? { c: "green" as const, t: "Live" } : h.tier === "B" ? { c: "blue" as const, t: `Confirmed ${ageText(h.age_min)}` } : { c: "amber" as const, t: "Estimated" };
 
 export default function Dispatch() {
-  const nav = useNavigate();
   const [cases, setCases] = useState<DispatchCase[] | null>(null);
   const [hospitals, setHospitals] = useState<HospitalRow[]>([]);
   const [ambs, setAmbs] = useState<Ambulance[]>([]);
@@ -30,56 +37,51 @@ export default function Dispatch() {
   useLive("dispatcher", "", load);
 
   const selected = cases?.find((c) => c.id === sel) ?? null;
-  const hname = (id: string | null) => hospitals.find((h) => h.id === id)?.name ?? "–";
+  const hname = (id: string | null) => hospitals.find((h) => h.id === id)?.name ?? "Not chosen yet";
   const doOverride = async () => {
     if (!selected || !overrideTo || !reason) return;
-    try { await api.override(selected.id, overrideTo, reason); setMsg(`Override recorded (${reason})`); setOverrideTo(""); setReason(""); void load(); }
+    try { await api.override(selected.id, overrideTo, reason); setMsg(`Hospital changed. Reason recorded: ${reason}.`); setOverrideTo(""); setReason(""); void load(); }
     catch (e) { setErr(friendly(e)); }
   };
   const confirmPhone = async (id: string) => { try { await api.confirmPhone(id); void load(); } catch (e) { setErr(friendly(e)); } };
 
   const markers = useMemo(() => [
-    ...hospitals.map((h) => ({ id: h.id, lat: h.lat, lng: h.lng, html: dot(h.diversion ? "#D93636" : TIER_COLOR[h.tier], 20, "H"), size: 20, title: `${h.name} · ${h.tier_label}` })),
-    ...ambs.map((a) => ({ id: a.id, lat: a.lat, lng: a.lng, html: dot("#F2F6FC", 24, "🚑"), size: 24, title: `${a.id} ${a.status}` })),
+    ...hospitals.map((h) => ({ id: h.id, lat: h.lat, lng: h.lng, html: dot(h.diversion ? "#D13B2E" : h.tier === "A" ? "#0E8F57" : h.tier === "B" ? "#1D6FCF" : "#E8A006", 20, "H"), size: 20, title: h.name })),
+    ...ambs.map((a) => ({ id: a.id, lat: a.lat, lng: a.lng, html: dot("#0C1E33", 24, "A"), size: 24, title: `${a.id}` })),
   ], [hospitals, ambs]);
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex items-center justify-between border-b border-border bg-surface px-4 py-2">
-        <div className="flex items-center gap-3"><button className="rounded-lg border border-border px-3 py-1" onClick={() => nav("/")}>←</button><h1 className="text-[20px] font-extrabold">🧭 Dispatcher board</h1></div>
-        <SimBadge />
-      </header>
+      <TopBar title="Control room" />
       {err && <div className="p-2"><ErrorChip message={err} onRetry={load} /></div>}
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-0 lg:grid-cols-[320px_1fr_420px]">
-        <section className="overflow-y-auto border-r border-border p-3 text-[15px]">
-          <h2 className="mb-2 text-[16px] font-bold text-muted">Case queue</h2>
+      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[330px_1fr_410px]">
+        <section className="overflow-y-auto border-r border-line p-3 text-[15px]">
+          <h2 className="mb-2 font-display text-[18px] font-extrabold">Active cases</h2>
           {cases == null && <div className="skeleton h-24" />}
-          {cases?.length === 0 && <Empty>No active cases.</Empty>}
+          {cases?.length === 0 && <Empty>No ambulances on a call. Start one from the crew app.</Empty>}
           <div className="space-y-2">
-            {cases?.map((c) => (
-              <button key={c.id} onClick={() => setSel(c.id)} className={`w-full rounded-xl border p-3 text-left ${sel === c.id ? "border-info bg-info/10" : "border-border bg-surface"}`}>
-                <div className="flex items-center justify-between"><span className="font-extrabold">{c.code} · {CASE_LABEL[c.case_type]}</span><span className="text-muted">{c.ambulance_id}</span></div>
-                <div className="text-muted">→ {hname(c.chosen_hospital_id)}{c.eta_min != null ? ` · ${Math.round(c.eta_min)} min` : ""}</div>
-                <div className="mt-1 flex flex-wrap gap-1">
-                  <Chip tone="blue">{c.status}</Chip>
-                  {c.alert_status === "UNACK" && <Chip tone="red">UNACKNOWLEDGED</Chip>}
-                  {c.alert_status === "ACCEPTED" && <Chip tone="green">ACCEPTED</Chip>}
-                  {c.alert_status === "DECLINED" && <Chip tone="red">DECLINED</Chip>}
-                  {c.redirect_suggestion && <Chip tone="amber">REDIRECT: {c.redirect_suggestion.target.name}</Chip>}
-                </div>
-              </button>
-            ))}
+            {cases?.map((c) => {
+              const st = caseStatus(c);
+              return (
+                <button key={c.id} onClick={() => setSel(c.id)} className={`card w-full p-3 text-left ${sel === c.id ? "!border-info" : ""}`}>
+                  <div className="flex items-center justify-between"><span className="font-display text-[17px] font-extrabold">{CASE_LABEL[c.case_type]}</span><span className="text-[13px] text-muted">{c.ambulance_id} · {c.code}</span></div>
+                  <div className="text-muted">to {hname(c.chosen_hospital_id)}{c.eta_min != null ? `, ${Math.round(c.eta_min)} min` : ""}</div>
+                  <div className="mt-1.5"><Chip tone={st.tone}>{st.text}</Chip></div>
+                </button>
+              );
+            })}
           </div>
           {selected && (
-            <div className="mt-4 space-y-2 rounded-xl border border-border bg-surface p-3">
-              <h3 className="font-bold">Override destination</h3>
-              <select className="min-h-[44px] w-full rounded-lg border border-border bg-bg px-2" value={overrideTo} onChange={(e) => setOverrideTo(e.target.value)}>
-                <option value="">Choose hospital…</option>
-                {hospitals.map((h) => <option key={h.id} value={h.id}>{h.name} · {h.tier_label} · P {Math.round((h.p_ready[selected.case_type] ?? 0) * 100)}%</option>)}
+            <div className="card mt-4 space-y-2 p-3">
+              <h3 className="font-display text-[16px] font-extrabold">Send to a different hospital</h3>
+              <select className="min-h-[44px] w-full rounded-lg border border-line bg-raised px-2" value={overrideTo} onChange={(e) => setOverrideTo(e.target.value)} aria-label="New hospital">
+                <option value="">Choose a hospital…</option>
+                {hospitals.map((h) => <option key={h.id} value={h.id}>{h.name} ({Math.round((h.p_ready[selected.case_type] ?? 0) * 100)}% ready)</option>)}
               </select>
+              <div className="text-[13px] text-muted">Why? (required)</div>
               <div className="flex flex-wrap gap-2">{OVERRIDE_REASONS.map((r) => (
-                <button key={r} onClick={() => setReason(r)} className={`rounded-full border px-3 py-2 text-[14px] ${reason === r ? "border-warn bg-warn/20" : "border-border"}`}>{r}</button>))}</div>
-              <button disabled={!overrideTo || !reason} onClick={() => void doOverride()} className="min-h-[48px] w-full rounded-lg bg-warn font-bold text-black disabled:opacity-40">Override (reason required)</button>
+                <button key={r} onClick={() => setReason(r)} className={`rounded-full border px-3 py-2 text-[14px] ${reason === r ? "border-gold bg-gold/20 font-semibold" : "border-line"}`}>{r}</button>))}</div>
+              <button disabled={!overrideTo || !reason} onClick={() => void doOverride()} className="min-h-[48px] w-full rounded-lg bg-ink font-bold text-surface disabled:opacity-40">Change hospital</button>
               {msg && <Chip tone="green">{msg}</Chip>}
             </div>
           )}
@@ -87,32 +89,36 @@ export default function Dispatch() {
         <section className="relative min-h-[320px]">
           <MapView markers={markers} fit={[[19.07, 72.88], [19.2, 72.97], [18.92, 72.82]]} />
         </section>
-        <section className="overflow-y-auto border-l border-border p-3 text-[14px]">
-          <h2 className="mb-2 text-[16px] font-bold text-muted">Hospital readiness {selected ? `(P for ${CASE_LABEL[selected.case_type]})` : ""}</h2>
+        <section className="overflow-y-auto border-l border-line p-3 text-[14px]">
+          <h2 className="font-display text-[18px] font-extrabold">Hospitals</h2>
+          <p className="mb-2 text-[13px] text-muted">{selected ? `Chance each hospital is ready for ${CASE_LABEL[selected.case_type].toLowerCase()}` : "Select a case to see how ready each hospital is for it."}</p>
           {hospitals.length === 0 && <div className="skeleton h-24" />}
           <div className="space-y-2">
-            {[...hospitals].sort((a, b) => a.name.localeCompare(b.name)).map((h) => (
-              <div key={h.id} className="rounded-xl border border-border bg-surface p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold">{h.name}</span>
-                  <TierBadge tier={h.tier} label={h.tier_label} />
-                </div>
-                <div className="text-muted">data {ageText(h.age_min)}{selected ? ` · P_ready ${Math.round((h.p_ready[selected.case_type] ?? 0) * 100)}%` : ""}</div>
-                <div className="mt-1 flex flex-wrap gap-1">
-                  <Chip tone={Number(h.readiness.icu_free) > 0 ? "green" : "red"}>ICU {String(h.readiness.icu_free)}</Chip>
-                  {h.caps.cath && <Chip tone={h.readiness.cath_ready ? "green" : "red"}>Cath</Chip>}
-                  <Chip tone={h.readiness.ct_ready ? "green" : "red"}>CT</Chip>
-                  {h.caps.trauma && <Chip tone={h.readiness.trauma_team ? "green" : "red"}>Trauma</Chip>}
-                  {h.diversion && <Chip tone="red">DIVERSION</Chip>}
-                </div>
-                {h.call_to_confirm && (
-                  <div className="mt-2 flex items-center gap-2">
-                    <a className="rounded-lg border border-warn px-3 py-2 font-semibold text-amber-300" href="tel:+910000000000">📞 Call to confirm</a>
-                    <button className="rounded-lg bg-info px-3 py-2 font-semibold" onClick={() => void confirmPhone(h.id)}>Confirmed by phone</button>
+            {[...hospitals].sort((a, b) => a.name.localeCompare(b.name)).map((h) => {
+              const f = freshness(h);
+              return (
+                <div key={h.id} className="card p-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="font-display text-[16px] font-extrabold leading-tight">{h.name}</span>
+                    {selected && <span className="font-display text-[20px] font-extrabold">{Math.round((h.p_ready[selected.case_type] ?? 0) * 100)}%</span>}
                   </div>
-                )}
-              </div>
-            ))}
+                  <div className="mt-0.5 flex items-center gap-1.5 text-muted"><Dot color={f.c} />{f.t}</div>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    <Chip tone={Number(h.readiness.icu_free) > 0 ? "green" : "red"}>ICU beds: {String(h.readiness.icu_free)}</Chip>
+                    {h.caps.cath && <Chip tone={h.readiness.cath_ready ? "green" : "red"}>Heart lab</Chip>}
+                    <Chip tone={h.readiness.ct_ready ? "green" : "red"}>CT</Chip>
+                    {h.caps.trauma && <Chip tone={h.readiness.trauma_team ? "green" : "red"}>Trauma</Chip>}
+                    {h.diversion && <Chip tone="red">Not accepting patients</Chip>}
+                  </div>
+                  {h.call_to_confirm && (
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <a className="rounded-lg border border-gold px-3 py-2 font-semibold text-gold-ink" href="tel:+910000000000">Call to check</a>
+                      <button className="rounded-lg bg-ink px-3 py-2 font-semibold text-surface" onClick={() => void confirmPhone(h.id)}>I called: confirmed</button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </section>
       </div>

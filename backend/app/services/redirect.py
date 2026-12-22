@@ -44,7 +44,7 @@ def evaluate(current_id: str, current_eta_min: Optional[float], match: MatchResu
 
 
 def banner_text(current_name: str, target_name: str, delta_min: float, trigger: str) -> str:
-    sign = "about the same ETA" if abs(delta_min) < 0.5 else (f"+{delta_min:.0f} min" if delta_min > 0 else f"{delta_min:.0f} min")
-    why = {"declined": f"{current_name} cannot accept.", "not_ready": f"{current_name} is no longer ready.",
-           "eta": f"{current_name} is now slower overall."}.get(trigger, f"{current_name} changed.")
-    return f"{why} Go to {target_name}: {sign}"
+    when = "about the same time" if abs(delta_min) < 0.5 else (f"{delta_min:+.0f} min")
+    why = {"declined": f"{current_name} can't take this patient.", "not_ready": f"{current_name} is no longer ready.",
+           "eta": f"{current_name} has become slower overall."}.get(trigger, f"{current_name} has changed.")
+    return f"{why} Go to {target_name} instead ({when})."

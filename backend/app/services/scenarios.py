@@ -47,7 +47,7 @@ def _reset(session: Session, hour: float | None, monsoon: int, outage: bool = Fa
         _place(session, a.id, pid)
     cfg = get_sim_config(session)
     cfg.hour_override, cfg.monsoon_level, cfg.network_outage = hour, monsoon, outage
-    cfg.speed_x, cfg.strategy = 1, "goldenroute"
+    cfg.speed_x, cfg.strategy, cfg.live_weather = 1, "goldenroute", False
     session.add(cfg)
     session.commit()
 
@@ -58,7 +58,7 @@ def chest_pain_ghatkopar_peak(session: Session) -> dict[str, Any]:
     _force(session, "H09", cath_ready=True, cardiologist=True, icu_free=True)   # Fortis Mulund Tier A
     session.commit()
     return {"ambulance_id": "AMB-01", "case_type": "cardiac",
-            "expect": "Rajawadi excluded; a cath-capable hospital is #1 with a reason string."}
+            "expect": "The nearest hospital cannot treat heart attacks, so the crew is sent to a hospital that can."}
 
 
 def stroke_with_diversion(session: Session) -> dict[str, Any]:
@@ -67,27 +67,27 @@ def stroke_with_diversion(session: Session) -> dict[str, Any]:
         _force(session, hid, ct_ready=True, neurologist=True, icu_free=True)
     session.commit()
     return {"ambulance_id": "AMB-02", "case_type": "stroke",
-            "expect": "Tap Stroke, GO, then use Admin 'Divert crew's hospital'. Crew sees banner and SWITCH."}
+            "expect": "Start a stroke case and press GO, then close the crew's hospital from Demo control. The crew gets a switch prompt."}
 
 
 def monsoon_kurla(session: Session) -> dict[str, Any]:
     _reset(session, 18.0, 3)
     session.commit()
     return {"ambulance_id": "AMB-04", "case_type": "trauma",
-            "expect": "Level 3: all flood zones (incl. Kurla, Hindmata) closed. No route crosses them, else ROUTE RISK."}
+            "expect": "Red-alert rain closes the flood-prone roads. Routes avoid them, or are marked as risky."}
 
 
 def tunnel_outage(session: Session) -> dict[str, Any]:
     _reset(session, 9.0, 0, outage=True)
     session.commit()
     return {"ambulance_id": "AMB-03", "case_type": "cardiac",
-            "expect": "Network outage ON: crew app goes OFFLINE, keeps countdown, queues pings; turn off to sync."}
+            "expect": "Signal is cut: the crew app keeps working from saved data, then catches up when you restore it."}
 
 
 def impact_peak_monsoon2(session: Session) -> dict[str, Any]:
     _reset(session, 18.5, 2)
     session.commit()
-    return {"run_impact": True, "expect": "100-case impact run at 18:30, monsoon 2, seed 42."}
+    return {"run_impact": True, "expect": "100 test emergencies at 6:30 pm in heavy rain, nearest-first against GoldenRoute."}
 
 
 SCENARIOS: dict[str, Callable[[Session], dict[str, Any]]] = {

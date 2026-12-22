@@ -13,6 +13,11 @@ make test           # pytest (backend) + vitest (frontend)   (no make? see "Test
 Open http://localhost:8000 (role picker). API docs: `/docs`. WebSocket: `/ws?role=&id=`. `make seed` resets the DB.
 Works offline after install (OSRM and map tiles are optional and fail gracefully; a real-OSRM route cache for every demo start x hospital ships in `backend/data/routes_cache/`).
 
+## Live data
+- **Real weather:** Mumbai rain and temperature come live from Open-Meteo (free, no key, cached 10 min). In Demo control, "Use real Mumbai weather" turns the rain level into the monsoon level that drives ETAs and flood-road closures. Offline, it silently falls back to the manual setting.
+- **Real roads:** OSRM routes (pre-cached for the demo start points; live when reachable).
+- Everything about hospital readiness and traffic stays simulated and is labelled as such.
+
 ## Tests
 `cd backend && ../.venv/Scripts/python -m pytest -q tests` (Linux/macOS: `.venv/bin/python`), and `cd frontend && npx vitest run`.
 | PRD test | Where |

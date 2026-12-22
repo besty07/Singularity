@@ -25,6 +25,17 @@ def init_db() -> None:
     from . import models  # noqa: F401  (register tables)
 
     SQLModel.metadata.create_all(get_engine())
+    _migrate()
+
+
+def _migrate() -> None:
+    """Add columns introduced after a database file was first created (SQLite has no auto-migration)."""
+    from sqlalchemy import text
+
+    with get_engine().begin() as conn:
+        cols = {r[1] for r in conn.execute(text("PRAGMA table_info(sim_config)"))}
+        if cols and "live_weather" not in cols:
+            conn.execute(text("ALTER TABLE sim_config ADD COLUMN live_weather BOOLEAN DEFAULT 0"))
 
 
 def get_session() -> Iterator[Session]:

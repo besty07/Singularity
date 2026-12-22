@@ -44,3 +44,22 @@ def demo_points() -> list[dict[str, Any]]:
 @router.get("/flood-zones")
 def flood_zones() -> list[dict[str, Any]]:
     return [{"id": z.id, "name": z.name, "lat": z.lat, "lng": z.lng, "radius_m": z.radius_m} for z in geo.load_zones()]
+
+
+@router.get("/overview")
+def overview(session: Session = Depends(get_session)) -> dict[str, Any]:
+    """Landing page 'right now' panel: live weather (REAL), simulated clock and how many hospitals can treat what."""
+    from sqlmodel import select as _select
+
+    from ..config import CASE_REQUIREMENTS, CASE_TYPES, P_READY_THRESHOLD
+    from ..models import Case
+    from ..services import recommend, weather
+
+    cfg = recommend.get_sim_config(session)
+    rows = hospital_ops.list_hospitals(session)
+    ready = {ct: sum(1 for h in rows if not h["diversion"] and h["p_ready"][ct] >= P_READY_THRESHOLD) for ct in CASE_TYPES}
+    active = len(session.exec(_select(Case).where(Case.status.in_(("EN_ROUTE", "REDIRECTED", "RECOMMENDED")))).all())
+    assert CASE_REQUIREMENTS
+    return {"hour": round(recommend.effective_hour(cfg), 2), "monsoon_level": recommend.effective_rain(cfg),
+            "live_weather": cfg.live_weather, "weather": weather.current(), "hospitals": len(rows),
+            "ready_now": ready, "not_accepting": sum(1 for h in rows if h["diversion"]), "active_cases": active}

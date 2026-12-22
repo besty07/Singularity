@@ -1,14 +1,48 @@
+@import "@fontsource-variable/bricolage-grotesque/index.css";
+@import "@fontsource-variable/public-sans/index.css";
+@import "leaflet/dist/leaflet.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-@import "leaflet/dist/leaflet.css";
 
+:root {                       /* daylight: landing, dispatcher, hospital, admin, family */
+  --bg: 234 240 244; --surface: 255 255 255; --raised: 244 248 250; --line: 211 221 230;
+  --ink: 12 30 51; --muted: 86 106 126; --shadow: 12 30 51;
+  --gold: 232 160 6; --go: 14 143 87; --danger: 209 59 46; --info: 29 111 207;
+  --gold-ink: 138 90 0; --go-ink: 8 99 60; --danger-ink: 160 34 24; --info-ink: 22 82 160;
+}
+.theme-dark {                 /* night cab: crew app */
+  --bg: 8 22 38; --surface: 17 38 61; --raised: 24 50 79; --line: 38 64 94;
+  --ink: 241 245 249; --muted: 157 177 198; --shadow: 0 0 0;
+  --gold-ink: 255 205 92; --go-ink: 120 230 170; --danger-ink: 255 150 140; --info-ink: 140 190 255;
+}
 html, body, #root { height: 100%; }
-body { @apply bg-bg text-text font-sans antialiased; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+body { @apply bg-bg font-sans text-ink antialiased; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+h1, h2, h3, .font-display { font-family: "Bricolage Grotesque Variable", system-ui, sans-serif; letter-spacing: -0.01em; }
 button { touch-action: manipulation; }
-.leaflet-container { background: #0e1a2e; font-family: inherit; }
+:focus-visible { outline: 3px solid rgb(var(--info)); outline-offset: 2px; border-radius: 8px; }
+.leaflet-container { background: #dfe8ee; font-family: inherit; }
+.theme-dark .leaflet-container { background: #0e2236; }
+.theme-dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.8) contrast(.9) saturate(.7); }
 .gr-marker { background: transparent; border: 0; }
-.skeleton { @apply animate-pulse rounded-xl bg-border/60; }
+.skeleton { @apply animate-pulse rounded-xl bg-line/70; }
+
+.chip { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[14px] font-semibold leading-none; }
+.chip-gray  { @apply bg-line/60 text-muted; }
+.chip-green { @apply bg-go/15 text-go-ink; }
+.chip-amber { @apply bg-gold/20 text-gold-ink; }
+.chip-red   { @apply bg-danger/15 text-danger-ink; }
+.chip-blue  { @apply bg-info/15 text-info-ink; }
+.card { @apply rounded-2xl border border-line bg-surface shadow-card; }
+
 @keyframes slideup { from { transform: translateY(100%); } to { transform: translateY(0); } }
-.sheet { animation: slideup .18s ease-out; }
+.sheet { animation: slideup .2s ease-out; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.draw-route { stroke-dasharray: 520; stroke-dashoffset: 520; animation: draw 2.2s .3s ease-out forwards; }
+@keyframes pulse-ring { 0% { transform: scale(.6); opacity: .7; } 100% { transform: scale(1.8); opacity: 0; } }
+.pulse-ring { transform-origin: center; animation: pulse-ring 2s ease-out infinite; }
 .pb-safe { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+@media (prefers-reduced-motion: reduce) {
+  .draw-route { animation: none; stroke-dashoffset: 0; }
+  .pulse-ring, .sheet, .skeleton { animation: none; }
+}

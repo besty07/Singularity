@@ -1,42 +1,47 @@
-import { Chip, TierBadge } from "./Chip";
-import { translate, type Lang } from "../lib/i18n";
-import type { Rec } from "../lib/types";
+import { translate, type Key, type Lang } from "../lib/i18n";
 import { fmtMin, hospitalLabel } from "../lib/format";
+import type { Rec } from "../lib/types";
+import { Chip, Dot } from "./Chip";
 
-const CONF_TONE = { High: "bg-go", Medium: "bg-warn", Low: "bg-danger" } as const;
-
-export function HospitalCard({ rec, lang, estimated }: { rec: Rec; lang: Lang; estimated?: boolean }) {
-  const t = (k: Parameters<typeof translate>[1]) => translate(lang, k);
-  const tierLabel = rec.tier === "A" ? t("live") : rec.tier === "B" ? t("confirmed") : t("predicted");
-  const conf = rec.confidence === "High" ? t("high") : rec.confidence === "Medium" ? t("medium") : t("low");
-  const showEst = estimated || rec.route.estimated;
+/** One recommended hospital. Each fact appears once: name, time, distance, what's ready, how sure, and why. */
+export function HospitalCard({ rec, lang }: { rec: Rec; lang: Lang }) {
+  const t = (k: Key) => translate(lang, k);
+  const trust = rec.confidence === "High" ? t("trustHigh") : rec.confidence === "Medium" ? t("trustMed") : t("trustLow");
+  const dot = rec.confidence === "High" ? "green" : rec.confidence === "Medium" ? "amber" : "red";
+  const source = rec.tier === "A" ? t("dataLive") : rec.tier === "B" ? t("dataStaff") : t("dataEst");
+  const flags = [
+    rec.flags.includes("ROUTE RISK") && <Chip key="r" tone="red">{t("routeRisk")}</Chip>,
+    rec.flags.includes("STABILISE FIRST") && <Chip key="s" tone="red">{t("stabiliseFirst")}</Chip>,
+    rec.route.estimated && <Chip key="e" tone="amber">{t("estimated")}</Chip>,
+  ].filter(Boolean);
   return (
-    <div className="rounded-2xl border border-border bg-surface p-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <TierBadge tier={rec.tier} label={tierLabel} />
-        {showEst && <Chip tone="amber">{t("estimated")}</Chip>}
-        {rec.flags.includes("ROUTE RISK") && <Chip tone="red">{t("routeRisk")}</Chip>}
-        {rec.flags.includes("STABILISE FIRST") && <Chip tone="red">{t("stabiliseFirst")}</Chip>}
-        {rec.verify_by_phone && <Chip tone="amber">📞 {t("verifyByPhone")}</Chip>}
+    <div className="card p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="font-display text-[30px] font-extrabold leading-[1.05]">{hospitalLabel(rec.hospital)}</h2>
+          <div className="mt-0.5 text-[15px] text-muted">{rec.hospital.area}</div>
+        </div>
+        <div className="shrink-0 text-right">
+          <div className="font-display text-[48px] font-extrabold leading-none tabular-nums">{fmtMin(rec.eta_min)}</div>
+          <div className="text-[14px] font-semibold text-muted">{t("min")}</div>
+        </div>
       </div>
-      <h2 className="mt-3 text-[30px] font-extrabold leading-tight">{hospitalLabel(rec.hospital)}</h2>
-      <div className="text-[16px] text-muted">{rec.hospital.area}</div>
-      <div className="mt-2 flex items-end gap-3">
-        <span className="text-[44px] font-extrabold leading-none">{fmtMin(rec.eta_min)}<span className="ml-1 text-[20px] font-semibold">{t("min")}</span></span>
-        <span className="pb-1 text-[14px] text-muted">{t("etaBand")} {fmtMin(rec.eta_band[0])}–{fmtMin(rec.eta_band[1])} {t("min")} · {rec.distance_km.toFixed(1)} {t("km")}</span>
+      <div className="mt-1 text-[14px] text-muted">
+        {t("usually")} {fmtMin(rec.eta_band[0])}–{fmtMin(rec.eta_band[1])} {t("min")} · {rec.distance_km.toFixed(1)} {t("km")}
       </div>
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className="mt-4 flex flex-wrap gap-2">
         {rec.chips.slice(0, 3).map((c) => (
           <Chip key={c.label} tone={c.state === "ready" ? "green" : c.state === "predicted" ? "amber" : "red"}>
-            {c.state === "ready" ? "✓" : c.state === "predicted" ? "~" : "✕"} {c.label}
+            {c.state === "ready" ? "✓" : c.state === "predicted" ? "≈" : "✕"} {c.label}
           </Chip>
         ))}
       </div>
-      <div className="mt-3 flex items-center gap-2 text-[16px]">
-        <span className={`h-3 w-3 rounded-full ${CONF_TONE[rec.confidence]}`} />
-        <span className="font-semibold">{t("confidence")}: {conf}</span>
+      <div className="mt-3 flex items-center gap-2 text-[16px] font-semibold">
+        <Dot color={dot} />
+        <span>{trust}<span className="font-normal text-muted"> · {source}</span></span>
       </div>
-      <p className="mt-2 text-[18px] leading-snug">{rec.reason}</p>
+      <p className="mt-3 border-t border-line pt-3 text-[17px] leading-snug">{rec.reason}</p>
+      {flags.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{flags}</div>}
     </div>
   );
 }

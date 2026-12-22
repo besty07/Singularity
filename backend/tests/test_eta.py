@@ -81,3 +81,32 @@ def test_fallback_when_osrm_unavailable(monkeypatch):
 def test_prebuilt_cache_is_real_routes():
     routes = routing.get_routes((19.0980, 72.9200), (19.1630, 72.9560))
     assert routes and not routes[0].estimated
+
+
+def test_weather_level_mapping_and_failure(monkeypatch):
+    from app.services import weather
+    assert [weather.level_from_precip(x) for x in (0, 0.1, 0.5, 3, 12)] == [0, 0, 1, 2, 3]
+    body = {"current": {"temperature_2m": 28.4, "precipitation": 3.2, "weather_code": 63, "wind_speed_10m": 14}}
+    parsed = weather.parse(body)
+    assert parsed["suggested_level"] == 2 and parsed["description"] == "Rain" and parsed["available"]
+    weather.reset()
+    monkeypatch.setattr(config, "WEATHER_ENABLED", True)
+
+    class Boom(httpx.Client):
+        def get(self, *a, **k):
+            raise httpx.ConnectError("offline")
+    out = weather.current(Boom())
+    assert out["available"] is False and out["suggested_level"] == 0   # graceful, never raises
+    weather.reset()
+
+
+def test_live_weather_overrides_monsoon_level(session, monkeypatch):
+    from app.services import weather
+    cfg = recommend.get_sim_config(session)
+    cfg.monsoon_level, cfg.live_weather = 0, True
+    session.add(cfg)
+    session.commit()
+    monkeypatch.setattr(weather, "current", lambda *a, **k: {"available": True, "suggested_level": 2})
+    assert recommend.effective_rain(cfg) == 2
+    cfg.live_weather = False
+    assert recommend.effective_rain(cfg) == 0

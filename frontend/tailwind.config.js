@@ -1,14 +1,20 @@
+/** Theme colours are CSS variables so the same components render light (desk roles) or dark (crew cab). */
+const v = (n) => `rgb(var(--${n}) / <alpha-value>)`;
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        bg: "#0B1220", surface: "#111B2E", border: "#22314D", text: "#F2F6FC", muted: "#9FB0C8",
-        go: "#1FA64A", danger: "#D93636", warn: "#F2A100", info: "#2F80ED",
-        tierA: "#1FA64A", tierB: "#2F80ED", tierC: "#F2A100",
+        bg: v("bg"), surface: v("surface"), raised: v("raised"), line: v("line"), ink: v("ink"), muted: v("muted"),
+        gold: v("gold"), go: v("go"), danger: v("danger"), info: v("info"),
+        "go-ink": v("go-ink"), "danger-ink": v("danger-ink"), "info-ink": v("info-ink"), "gold-ink": v("gold-ink"),
       },
-      fontFamily: { sans: ["system-ui", "-apple-system", "Segoe UI", "Roboto", "Noto Sans Devanagari", "sans-serif"] },
+      fontFamily: {
+        display: ['"Bricolage Grotesque Variable"', "system-ui", "sans-serif"],
+        sans: ['"Public Sans Variable"', "system-ui", "-apple-system", '"Segoe UI"', '"Nirmala UI"', "sans-serif"],
+      },
+      boxShadow: { card: "0 1px 2px rgb(var(--shadow) / .08), 0 6px 20px -8px rgb(var(--shadow) / .18)" },
     },
   },
   plugins: [],

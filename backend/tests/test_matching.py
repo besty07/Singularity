@@ -23,7 +23,7 @@ def test_T1_nearest_without_cath_excluded(session):
     assert "H10" not in ids                                           # Rajawadi excluded
     top = out.match.ranked[0].hospital
     assert top.caps["cath"] is True                                    # cath-capable winner
-    assert out.recs[0]["reason"] and "cath" in out.recs[0]["reason"].lower()
+    assert out.recs[0]["reason"] and "heart attack" in out.recs[0]["reason"].lower()
     nearest = out.match.nearest
     assert nearest.hospital.id == "H10"
     assert out.match.ranked[0].ett < nearest.ett                      # lower ETT than nearest-first

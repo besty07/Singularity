@@ -139,6 +139,7 @@ class SimConfig(SQLModel, table=True):
     network_outage: bool = False
     speed_x: int = 1
     strategy: str = "goldenroute"     # goldenroute | nearest
+    live_weather: bool = False        # use real Open-Meteo rain for the monsoon level
 
 
 class AuditLog(SQLModel, table=True):
